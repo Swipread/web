@@ -19,7 +19,7 @@ Craft bar: Spotify and Apple Music (colour drawn from the content, large type), 
 
 Swipread has **no brand colour**. The interface is ink: near-black `#111111` in the light theme, white in the dark theme. The only colour in Swipread is the article's: the ambiance, and the symbol in the feed's top bar, lit by the current article.
 
-Ink carries links (underlined), the focus ring and text selection (`--color-ink`, `--color-on-ink`). Functional colours stay: errors (`--color-danger`) and the pressed « J'aime » (`--color-like`) until the redesign revisits it.
+Ink carries links (underlined), the focus ring and text selection (`--color-ink`, `--color-on-ink`). The only functional colour is the danger red, for errors and destructive actions (`--color-danger`); a pressed « J'aime » is ink like every other toggle.
 
 ## The symbol: rising guillemets
 

@@ -51,12 +51,6 @@
   color: var(--color-on-ink);
 }
 
-.like[aria-pressed='true'] .circle {
-  background: var(--color-surface);
-  border-color: var(--color-like);
-  color: var(--color-like);
-}
-
 .caption {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
@@ -82,8 +76,7 @@
   outline-color: var(--ambient-ink);
 }
 
-.ambient[aria-pressed='true'] .circle,
-.ambient.like[aria-pressed='true'] .circle {
+.ambient[aria-pressed='true'] .circle {
   background: var(--ambient-ink);
   color: var(--ambient-on-pill);
 }

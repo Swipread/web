@@ -21,7 +21,7 @@ Shared components live in `src/ui/`. They only use design tokens (see [Design to
 Round icon button, used for the feed actions and row actions.
 
 ```tsx
-<IconButton icon={<HeartIcon filled={liked} />} label="J'aime" showLabel tone="like" pressed={liked} onClick={toggle} />
+<IconButton icon={<HeartIcon filled={liked} />} label="J'aime" showLabel pressed={liked} onClick={toggle} />
 ```
 
 | Prop | Type | Default | Notes |
@@ -30,7 +30,6 @@ Round icon button, used for the feed actions and row actions.
 | `label` | `string` | required | Accessible name. Rendered under the icon when `showLabel`, otherwise used as `aria-label` |
 | `showLabel` | `boolean` | `false` | |
 | `pressed` | `boolean` | | Sets `aria-pressed`: use it for toggles |
-| `tone` | `'default' \| 'like'` | `'default'` | `like` colours the pressed state |
 | `size` | `'md' \| 'sm'` | `'md'` | `sm`: a 40px circle, for list rows |
 | `variant` | `'default' \| 'ambient'` | `'default'` | `ambient`: larger translucent circle for the feed's ambient field (`--ambient-*`); pressed turns to ink |
 
@@ -65,7 +64,7 @@ Label, input, hint and error, wired together for assistive technology.
 
 ## Chip
 
-Toggle pill used by the source topics picker (administration). Props: `selected` (sets `aria-pressed` and shows a marker), `marker` (what is shown when selected, a check mark by default; the source picker shows the topic's rank), plus button attributes. A disabled chip is dimmed and shows a `not-allowed` cursor.
+Toggle pill used by the source topics picker (administration). Props: `selected` (sets `aria-pressed` and shows a marker), `marker` (what is shown when selected, a check mark by default; the source picker shows the topic's rank), plus button attributes. It rests on `--color-fill` and turns ink when selected. A disabled chip is dimmed and shows a `not-allowed` cursor.
 
 ## ConfirmDialog
 
@@ -92,6 +91,7 @@ Modal confirmation built on the native `<dialog>` (focus trap and Escape for fre
 | `title`, `children` | Linked as `aria-labelledby` and `aria-describedby` |
 | `confirmLabel`, `cancelLabel` | `cancelLabel` defaults to « Annuler » |
 | `danger` | Destructive style for the confirm button |
+| `ready` | Default `true`. `false` while confirming would change nothing: the confirm button rests as the pale secondary (« not yet ») |
 | `pending` | Spinner on confirm, cancel disabled, Escape ignored |
 | `error` | Shown in an `alert` above the buttons |
 

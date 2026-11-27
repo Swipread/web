@@ -7,25 +7,19 @@ All tokens are CSS custom properties defined in `src/ui/tokens.css`. Components 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `--color-bg` | `#ffffff` | `#000000` | Page background |
-| `--color-bg-subtle` | `#f5f5f7` | `#111113` | Panels, table headers |
-| `--color-surface` | `#ffffff` | `#1c1c1e` | Cards, inputs, dialogs |
-| `--color-fill` | `#ececf0` | `#2c2c2e` | Secondary buttons, chips, active nav item |
+| `--color-bg-subtle` | `#f5f5f7` | `#111113` | Hover ground of list rows |
+| `--color-surface` | `#ffffff` | `#1c1c1e` | Dialogs |
+| `--color-fill` | `#ececf0` | `#2c2c2e` | Secondary buttons, text fields, chips, admin nav pills on phones |
 | `--color-fill-hover` | `#e2e2e7` | `#3a3a3c` | Hover of filled controls |
-| `--color-border` | `#d9d9de` | `#38383a` | Borders, separators |
+| `--color-border` | `#d9d9de` | `#38383a` | Hairlines: tab bar, pinned footers, list rows |
 | `--color-text` | `#1d1d1f` | `#f5f5f7` | Body text |
 | `--color-text-secondary` | `#5f5f64` | `#a1a1a6` | Meta, hints, captions |
-| `--color-primary` | `#1d1d1f` | `#f5f5f7` | Primary buttons, active badges |
-| `--color-primary-hover` | `#3a3a3c` | `#d2d2d7` | |
-| `--color-on-primary` | `#ffffff` | `#1d1d1f` | Text on primary |
-| `--color-ink` | `#111111` | `#ffffff` | The identity's only colour: links, focus ring, text selection |
-| `--color-on-ink` | `#ffffff` | `#111111` | Text on ink (selection) |
+| `--color-ink` | `#111111` | `#ffffff` | The identity's only colour: primary buttons, pressed toggles, chosen chips, current nav item, links, focus ring, text selection |
+| `--color-on-ink` | `#ffffff` | `#111111` | Text on ink |
 | `--color-accent` | = `--color-ink` | = `--color-ink` | Links (underlined) |
 | `--color-focus` | = `--color-ink` | = `--color-ink` | Focus ring |
 | `--color-danger` | `#c4001a` | `#ff6961` | Errors, destructive actions |
-| `--color-like` | `#e0244a` | `#ff375f` | Pressed « J'aime » |
-| `--color-success` | `#1d7d36` | `#30d158` | Positive feedback |
 | `--color-overlay` | `rgb(0 0 0 / 0.4)` | `rgb(0 0 0 / 0.6)` | Dialog backdrop |
-| `--shadow-card` | soft drop shadow | 1 px border ring | Feed cards |
 
 The dark values apply under `@media (prefers-color-scheme: dark)`; there is no manual theme switch. Text colours are chosen to meet WCAG AA contrast on their backgrounds in both themes; check any new pairing.
 
@@ -52,11 +46,12 @@ The dark values apply under `@media (prefers-color-scheme: dark)`; there is no m
 | Token | Value | Use |
 | --- | --- | --- |
 | `--content-max-width` | `1072px` | Page content |
-| `--card-max-width` | `640px` | Feed card |
 | `--tabbar-height` | `64px` | Bottom tab bar (every screen size), plus the safe area |
 | `--feed-topbar-height` | `56px` | The feed's top bar (symbol, « Pour vous ») |
 | `--feed-column-width` | `600px` | Width of the feed's reading column |
 | `--feed-wide-width` | `1240px` | Width of the two-column feed on wide landscape screens |
+| `--admin-max-width` | `1240px` | Main area of the administration pages (navigation column + page) |
+| `--admin-nav-width` | `13rem` | The administration's navigation column on desktop |
 
 Breakpoints are plain media queries (not tokens): `900px` (auth pages stack), `768px` (tighter page padding, forms go single-column, no keyboard hint in the feed), `600px` (article rows use a smaller thumbnail), `480px` (dialog buttons stack).
 

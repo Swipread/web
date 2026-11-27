@@ -10,19 +10,13 @@
   --color-border: #d9d9de;
   --color-text: #1d1d1f;
   --color-text-secondary: #5f5f64;
-  --color-primary: #1d1d1f;
-  --color-primary-hover: #3a3a3c;
-  --color-on-primary: #ffffff;
   /* Identity: ink only, no brand colour; the colour of Swipread is the article's (see the ambient tokens) */
   --color-ink: #111111;
   --color-on-ink: #ffffff;
   --color-accent: var(--color-ink);
   --color-focus: var(--color-ink);
   --color-danger: #c4001a;
-  --color-like: #e0244a;
-  --color-success: #1d7d36;
   --color-overlay: rgb(0 0 0 / 0.4);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
 
   /* Typography */
   --font-sans: 'Schibsted Grotesk Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto,
@@ -62,7 +56,6 @@
 
   /* Layout */
   --content-max-width: 1072px;
-  --card-max-width: 640px;
   --tabbar-height: 64px;
   --feed-topbar-height: 56px;
   --feed-column-width: 600px;
@@ -116,16 +109,10 @@
     --color-border: #38383a;
     --color-text: #f5f5f7;
     --color-text-secondary: #a1a1a6;
-    --color-primary: #f5f5f7;
-    --color-primary-hover: #d2d2d7;
-    --color-on-primary: #1d1d1f;
     --color-ink: #ffffff;
     --color-on-ink: #111111;
     --color-danger: #ff6961;
-    --color-like: #ff375f;
-    --color-success: #30d158;
     --color-overlay: rgb(0 0 0 / 0.6);
-    --shadow-card: 0 0 0 1px var(--color-border);
 
     --ambient-filter: blur(48px) saturate(1.4) brightness(0.6);
     --ambient-veil: rgb(0 0 0 / 0.5);
