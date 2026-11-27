@@ -29,12 +29,24 @@
 .renameRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
 }
 
 .renameField {
-  flex: 1 1 12rem;
+  flex: 0 1 25rem;
+  min-width: min(100%, 12rem);
+}
+
+.editing {
+  font-weight: var(--font-weight-regular);
+}
+
+/* Counts read as numbers: right-aligned under their headers; the action ends on the rule like Sources'. */
+.table .countHeader,
+.table .count,
+.table .rowAction {
+  text-align: right;
 }
 
 @media (max-width: 768px) {
@@ -45,5 +57,75 @@
   .createButton {
     margin-top: 0;
     justify-self: start;
+  }
+}
+
+/* The counts' words are only shown on phones, where the column headers are hidden. */
+.unit {
+  display: none;
+}
+
+/* Phones: the name and « Renommer » on one line, the counts below with their own words. */
+@media (max-width: 600px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'name name name action' 'articles readers . .';
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table tbody th,
+  .table tbody td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .table tbody th {
+    grid-area: name;
+  }
+
+  /* While renaming, the field takes the whole line (« Renommer » is hidden). */
+  .table tbody tr:has(form) th {
+    grid-column: 1 / -1;
+  }
+
+  .rowAction {
+    grid-area: action;
+  }
+
+  /* Both counts share the second line: « 412 articles · 3 lecteurs intéressés ». */
+  .count {
+    color: var(--color-text-secondary);
+  }
+
+  .count:nth-child(2) {
+    grid-area: articles;
+  }
+
+  .count:nth-child(3) {
+    grid-area: readers;
+  }
+
+  .unit {
+    display: inline;
+  }
+
+  .count:nth-child(2) {
+    margin-right: calc(-1 * var(--space-2));
+  }
+
+  .count:nth-child(2)::after {
+    content: '\00a0·';
   }
 }

@@ -110,15 +110,21 @@ function TopicsTable({ topics }: { topics: AdminTopic[] }) {
 
   return (
     <div className={table.scroller} role="region" aria-label="Liste des thèmes" tabIndex={0}>
-      <table className={table.table}>
+      <table className={`${table.table} ${styles.table}`}>
         <thead>
           <tr>
             <th scope="col" className={styles.nameColumn}>
               Nom
             </th>
-            <th scope="col">Articles</th>
-            <th scope="col">Lecteurs intéressés</th>
-            <th scope="col">Actions</th>
+            <th scope="col" className={styles.countHeader}>
+              Articles
+            </th>
+            <th scope="col" className={styles.countHeader}>
+              Lecteurs intéressés
+            </th>
+            <th scope="col">
+              <span className={table.srOnly}>Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -154,25 +160,40 @@ function TopicRow({ topic, editing, onEdit, onDone }: RowProps) {
     wasEditing.current = editing
   }, [editing])
 
+  // While renaming, the field and its buttons take the whole row on one line.
+  if (editing) {
+    return (
+      <tr>
+        <th scope="row" colSpan={4} className={`${table.name} ${styles.editing}`}>
+          <RenameForm topic={topic} onDone={onDone} />
+        </th>
+      </tr>
+    )
+  }
+
   return (
     <tr>
       <th scope="row" className={table.name}>
-        {editing ? <RenameForm topic={topic} onDone={onDone} /> : topic.label}
+        {topic.label}
       </th>
-      <td className={table.numeric}>{formatCount(topic.articleCount)}</td>
-      <td className={table.numeric}>{formatCount(topic.readerCount)}</td>
-      <td>
-        {!editing && (
-          <button
-            ref={renameButton}
-            type="button"
-            className={table.action}
-            aria-label={`Renommer ${topic.label}`}
-            onClick={onEdit}
-          >
-            Renommer
-          </button>
-        )}
+      <td className={`${table.numeric} ${styles.count}`}>
+        {formatCount(topic.articleCount)}
+        <span className={styles.unit}> {topic.articleCount === 1 ? 'article' : 'articles'}</span>
+      </td>
+      <td className={`${table.numeric} ${styles.count}`}>
+        {formatCount(topic.readerCount)}
+        <span className={styles.unit}> {topic.readerCount === 1 ? 'lecteur intéressé' : 'lecteurs intéressés'}</span>
+      </td>
+      <td className={styles.rowAction}>
+        <button
+          ref={renameButton}
+          type="button"
+          className={table.action}
+          aria-label={`Renommer ${topic.label}`}
+          onClick={onEdit}
+        >
+          Renommer
+        </button>
       </td>
     </tr>
   )
@@ -230,12 +251,12 @@ function RenameForm({ topic, onDone }: { topic: AdminTopic; onDone: () => void }
           error={errors.label?.message}
           {...register('label')}
         />
-        <Button type="submit" loading={renameTopic.isPending}>
+        <Button type="submit" variant={isDirty ? 'primary' : 'secondary'} loading={renameTopic.isPending}>
           Enregistrer
         </Button>
-        <Button variant="ghost" onClick={onDone} disabled={renameTopic.isPending}>
+        <button type="button" className={table.action} onClick={onDone} disabled={renameTopic.isPending}>
           Annuler
-        </Button>
+        </button>
       </div>
       {formError && (
         <p role="alert" className={table.formError}>

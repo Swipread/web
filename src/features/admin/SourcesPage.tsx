@@ -12,6 +12,7 @@ import { PageHeader } from '../../ui/PageHeader'
 import { TextField } from '../../ui/TextField'
 import { useToast } from '../../ui/toastContext'
 import { formatRelativeDate } from '../../lib/format'
+import { frenchSpacing } from '../../lib/typography'
 import { feedCheckMessage, feedReadMessage } from './feedProblem'
 import { sourceSchema, sourceTopicsFormSchema, type SourceValues } from './schemas'
 import { SourceTopicsPicker } from './SourceTopicsPicker'
@@ -33,7 +34,11 @@ export function SourcesPage() {
       <PageHeader
         title="Sources d'articles"
         subtitle="Seules les sources actives alimentent le fil"
-        actions={<Button onClick={() => document.getElementById(nameFieldId)?.focus()}>Ajouter une source</Button>}
+        actions={
+          <Button variant="secondary" onClick={() => document.getElementById(nameFieldId)?.focus()}>
+            Ajouter une source
+          </Button>
+        }
       />
       <div className={table.stack}>
         {sources.isPending ? (
@@ -73,16 +78,15 @@ function SourcesTable({ sources }: { sources: Source[] }) {
   return (
     <>
       <div className={table.scroller} role="region" aria-label="Liste des sources" tabIndex={0}>
-        <table className={table.table}>
+        <table className={`${table.table} ${styles.table}`}>
           <thead>
             <tr>
-              <th scope="col">Nom</th>
-              <th scope="col">URL du flux</th>
-              <th scope="col">Langue</th>
+              <th scope="col">Source</th>
               <th scope="col">Thèmes</th>
-              <th scope="col">Licence</th>
-              <th scope="col">Statut</th>
-              <th scope="col">Actions</th>
+              <th scope="col">État</th>
+              <th scope="col">
+                <span className={table.srOnly}>Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -90,29 +94,34 @@ function SourcesTable({ sources }: { sources: Source[] }) {
               const toggling = setActive.isPending && setActive.variables.id === source.id
               const toggleLabel = source.active ? 'Désactiver' : 'Activer'
               return (
-                <tr key={source.id}>
-                  <th scope="row" className={table.name}>
-                    {source.name}
+                <tr key={source.id} className={source.active ? undefined : styles.off}>
+                  <th scope="row">
+                    <span className={styles.source}>
+                      <span className={table.name}>{source.name}</span>
+                      <span className={styles.url} title={source.feedUrl}>
+                        {source.feedUrl}
+                      </span>
+                      <span className={styles.meta}>
+                        <span>{source.language?.toUpperCase()}</span>
+                        {source.license && <span title={source.license}>{source.license}</span>}
+                      </span>
+                    </span>
                   </th>
-                  <td className={styles.url} title={source.feedUrl}>
-                    {source.feedUrl}
-                  </td>
-                  <td>{source.language?.toUpperCase()}</td>
-                  <td>
+                  <td className={styles.topics}>
                     {source.topics?.length ? (
                       source.topics.map((topic) => topic.label).join(', ')
                     ) : (
-                      <span className={table.danger}>Sans thème : non lue</span>
+                      <span className={table.danger}>{'Sans thème\u00a0: non\u00a0lue'}</span>
                     )}
                   </td>
-                  <td className={source.license ? undefined : table.muted}>{source.license ?? '—'}</td>
-                  <td>
-                    <span className={source.active ? styles.active : styles.inactive}>
+                  <td className={styles.state}>
+                    <span className={styles.status}>
+                      <span className={styles.dot} aria-hidden="true" />
                       {source.active ? 'Active' : 'Inactive'}
                     </span>
                     <ReadState source={source} />
                   </td>
-                  <td>
+                  <td className={styles.rowActions}>
                     <div className={table.actions}>
                       <button
                         type="button"
@@ -124,20 +133,14 @@ function SourcesTable({ sources }: { sources: Source[] }) {
                       >
                         {toggleLabel}
                       </button>
-                      <span className={table.separator} aria-hidden="true">
-                        ·
-                      </span>
                       <button
                         type="button"
                         className={table.action}
                         aria-label={`Modifier les thèmes de ${source.name}`}
                         onClick={() => setRetopicking(source)}
                       >
-                        Thèmes
+                        Modifier les thèmes
                       </button>
-                      <span className={table.separator} aria-hidden="true">
-                        ·
-                      </span>
                       <button
                         type="button"
                         className={`${table.action} ${table.danger}`}
@@ -184,9 +187,11 @@ function SourceTopicsDialogContent({ source, onClose }: { source: Source; onClos
   const topics = useAdminTopics()
   const setTopics = useSetSourceTopics()
   const toast = useToast()
-  const [topicIds, setTopicIds] = useState<number[]>(
+  const [savedIds] = useState<number[]>(
     () => source.topics?.flatMap((topic) => (topic.id === undefined ? [] : [topic.id])) ?? [],
   )
+  const [topicIds, setTopicIds] = useState<number[]>(savedIds)
+  const changed = topicIds.length !== savedIds.length || topicIds.some((id, index) => id !== savedIds[index])
   const [error, setError] = useState<string | null>(null)
 
   const close = () => {
@@ -212,8 +217,9 @@ function SourceTopicsDialogContent({ source, onClose }: { source: Source; onClos
   return (
     <ConfirmDialog
       open
-      title={`Thèmes de « ${source.name} »`}
+      title={frenchSpacing(`Thèmes de « ${source.name} »`)}
       confirmLabel="Enregistrer"
+      ready={changed}
       pending={setTopics.isPending}
       error={setTopics.isError ? getErrorMessage(setTopics.error) : null}
       onConfirm={confirm}
@@ -229,7 +235,13 @@ function SourceTopicsDialogContent({ source, onClose }: { source: Source; onClos
         />
       ) : (
         <>
-          <SourceTopicsPicker topics={topics.data} value={topicIds} onChange={setTopicIds} error={error ?? undefined} />
+          <SourceTopicsPicker
+            topics={topics.data}
+            value={topicIds}
+            onChange={setTopicIds}
+            error={error ?? undefined}
+            hideLabel
+          />
           <p className={table.muted}>Les articles déjà ajoutés gardent leurs thèmes.</p>
         </>
       )}
@@ -285,7 +297,7 @@ function DeleteSourceDialog({ source, onClose }: { source: Source | null; onClos
   return (
     <ConfirmDialog
       open={source !== null}
-      title={hasArticles ? 'Cette source a déjà des articles' : `Supprimer « ${source?.name ?? ''} » ?`}
+      title={hasArticles ? 'Cette source a déjà des articles' : frenchSpacing(`Supprimer « ${source?.name ?? ''} » ?`)}
       confirmLabel={hasArticles ? (source?.active ? 'Désactiver la source' : 'Compris') : 'Supprimer'}
       danger={!hasArticles}
       pending={deleteSource.isPending || setActive.isPending}
@@ -348,8 +360,8 @@ function SourceForm({ nameFieldId }: { nameFieldId: string }) {
   })
 
   return (
-    <section className={table.panel} aria-labelledby="new-source-title">
-      <h2 id="new-source-title" className={table.panelTitle}>
+    <section className={table.section} aria-labelledby="new-source-title">
+      <h2 id="new-source-title" className={table.sectionTitle}>
         Nouvelle source
       </h2>
       <form className={styles.form} onSubmit={onSubmit} noValidate>

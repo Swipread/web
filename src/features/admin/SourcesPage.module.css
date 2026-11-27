@@ -1,47 +1,131 @@
+/* Fixed columns: the source column gives way (its feed address ellipsed), the others keep their phrases whole. */
+.table {
+  table-layout: fixed;
+}
+
+.table th:nth-child(2),
+.table td:nth-child(2) {
+  width: 19%;
+}
+
+.table th:nth-child(3),
+.table td:nth-child(3) {
+  width: 11.5rem;
+}
+
+.table th:nth-child(4),
+.table td:nth-child(4) {
+  width: 10rem;
+}
+
+/* Source column: name, feed address, then language and licence. */
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: var(--font-weight-regular);
+}
+
+.table tbody th {
+  font-weight: var(--font-weight-regular);
+}
+
 .url {
-  max-width: 20rem;
+  max-width: 100%;
   overflow: hidden;
+  color: var(--color-text-secondary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.active,
-.inactive {
-  display: inline-block;
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
+.meta {
+  display: flex;
+  min-width: 0;
+  gap: 0 var(--space-2);
+  white-space: nowrap;
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The separator ends a line, never starts one. */
+.meta > span:not(:last-child)::after {
+  content: ' ·';
+}
+
+/* A long licence is ellipsed on the line rather than split from the language (its full text is in the title). */
+.meta > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topics {
+  line-height: var(--line-height-base);
+}
+
+.state {
+  line-height: var(--line-height-base);
+}
+
+/* Active: a filled ink dot; inactive: a ring, and the whole row in secondary ink. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
 
-.active {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-ink);
 }
 
-.inactive {
-  background: var(--color-fill);
+.off .dot {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--color-text-secondary);
+}
+
+.off .status,
+.off .topics,
+.off .source > span:first-child {
   color: var(--color-text-secondary);
 }
 
 .readState {
   display: block;
-  margin-top: var(--space-1);
   font-size: var(--font-size-xs);
-  white-space: normal;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Desktop: the three actions stacked at the end of the cell, one per line, so the source column keeps the width. */
+.rowActions > div {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+/* Stacked, each action takes one text line, so the cell is no taller than the source's three lines. */
+.rowActions button {
+  min-height: 0;
+  padding-block: 0;
+  line-height: var(--line-height-base);
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-4);
+  max-width: 52rem;
 }
 
 .submit {
@@ -50,4 +134,63 @@
   align-items: center;
   gap: var(--space-3);
   font-size: var(--font-size-sm);
+}
+
+/* Phones and narrow windows (below the width where four columns fit beside the admin column): each source becomes
+   a block, its columns stacked. */
+@media (max-width: 1180px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table {
+    table-layout: auto;
+  }
+
+  .table tbody th,
+  .table tbody td,
+  .table td:nth-child(n) {
+    width: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+
+  .rowActions {
+    margin-top: var(--space-1);
+  }
+
+  .rowActions button {
+    min-height: 2rem;
+    padding-block: var(--space-1);
+  }
+
+  .rowActions > div {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .url {
+    max-width: 100%;
+  }
 }

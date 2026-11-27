@@ -23,8 +23,10 @@ describe('admin topics', () => {
     renderTopics()
     const row = await rowOf('Technologie')
     const cells = within(row).getAllByRole('cell')
-    expect(cells[0].textContent?.replace(/\s/g, ' ')).toBe('1 284')
-    expect(cells[1]).toHaveTextContent('312')
+    expect(cells[0].firstChild?.textContent?.replace(/\s/g, ' ')).toBe('1 284')
+    // The count's own word, shown on phones where the column headers are hidden
+    expect(cells[0]).toHaveTextContent(/articles$/)
+    expect(cells[1]).toHaveTextContent('312 lecteurs intéressés')
     expect(within(row).getByRole('button', { name: 'Renommer Technologie' })).toBeInTheDocument()
   })
 

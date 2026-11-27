@@ -14,13 +14,15 @@ type Props = {
   value: number[]
   onChange: (topicIds: number[]) => void
   error?: string
+  /** Hides the « Thèmes » label where a title already says it (the dialog); it stays for screen readers. */
+  hideLabel?: boolean
 }
 
 /**
  * Picks one to three topics in order. Each picked chip shows its rank; picking a fourth is not possible until one is
  * removed. The order matters: the source's articles inherit the topics with decreasing confidence.
  */
-export function SourceTopicsPicker({ topics, value, onChange, error }: Props) {
+export function SourceTopicsPicker({ topics, value, onChange, error, hideLabel = false }: Props) {
   const labelId = useId()
   const hintId = useId()
   const errorId = useId()
@@ -32,7 +34,7 @@ export function SourceTopicsPicker({ topics, value, onChange, error }: Props) {
 
   return (
     <div className={styles.picker} role="group" aria-labelledby={labelId} aria-describedby={`${hintId}${error ? ` ${errorId}` : ''}`}>
-      <span id={labelId} className={styles.label}>
+      <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>
         Thèmes
       </span>
       <p id={hintId} className={styles.hint}>
@@ -67,7 +69,8 @@ export function SourceTopicsPicker({ topics, value, onChange, error }: Props) {
         </div>
       )}
       {value.length > 0 && (
-        <p className={styles.order} aria-live="polite">
+        // The chips already show the ranks: the summary is for screen readers.
+        <p className={styles.srOnly} aria-live="polite">
           {value.map((id, index) => `${index + 1}. ${byId.get(id)?.label ?? `Thème ${id}`}`).join(' · ')}
         </p>
       )}

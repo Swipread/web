@@ -10,6 +10,8 @@ type Props = {
   cancelLabel?: string
   /** Shows the confirm button as destructive. */
   danger?: boolean
+  /** False while confirming would change nothing: the confirm button rests as the pale secondary (« not yet »). */
+  ready?: boolean
   pending?: boolean
   /** Shown above the buttons, e.g. a server error. */
   error?: string | null
@@ -28,6 +30,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = 'Annuler',
   danger = false,
+  ready = true,
   pending = false,
   error,
   onConfirm,
@@ -75,7 +78,7 @@ export function ConfirmDialog({
         <Button variant="secondary" onClick={onCancel} disabled={pending} data-initial-focus>
           {cancelLabel}
         </Button>
-        <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} loading={pending}>
+        <Button variant={danger ? 'danger' : ready ? 'primary' : 'secondary'} onClick={onConfirm} loading={pending}>
           {confirmLabel}
         </Button>
       </div>

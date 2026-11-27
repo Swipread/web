@@ -6,6 +6,7 @@ import { session } from '../../lib/session'
 import { admin, adminTopics, sources, token } from '../../test/fixtures'
 import { renderRoutes } from '../../test/render'
 import { apiUrl, server } from '../../test/server'
+import { frenchSpacing } from '../../lib/typography'
 
 const problem = (status: number, detail?: string) =>
   HttpResponse.json({ status, title: 'Error', detail }, { status, headers: { 'Content-Type': 'application/problem+json' } })
@@ -31,7 +32,7 @@ describe('admin sources', () => {
 
   it('lists the sources with their status', async () => {
     renderSources()
-    const row = (await screen.findByRole('rowheader', { name: 'Le Journal Tech' })).closest('tr')!
+    const row = (await screen.findByRole('rowheader', { name: /^Le Journal Tech/ })).closest('tr')!
     expect(within(row).getByText('https://journaltech.fr/rss')).toBeInTheDocument()
     expect(within(row).getByText('FR')).toBeInTheDocument()
     expect(within(row).getByText('Active')).toBeInTheDocument()
@@ -41,9 +42,10 @@ describe('admin sources', () => {
     expect(within(row).getByText('Technologie, Science')).toBeInTheDocument()
     expect(within(row).getByText('Lue il y a 5 min')).toBeInTheDocument()
 
-    const inactive = screen.getByRole('rowheader', { name: 'Sport Hebdo' }).closest('tr')!
+    const inactive = screen.getByRole('rowheader', { name: /^Sport Hebdo/ }).closest('tr')!
     expect(within(inactive).getByText('Inactive')).toBeInTheDocument()
-    expect(within(inactive).getByText('—')).toBeInTheDocument()
+    // No licence: nothing shown rather than a placeholder dash
+    expect(within(inactive).queryByText('—')).not.toBeInTheDocument()
     expect(
       within(inactive).getByText('Lecture en échec : Le flux a répondu par une erreur HTTP 404.'),
     ).toBeInTheDocument()
@@ -56,7 +58,7 @@ describe('admin sources', () => {
       ),
     )
     renderSources()
-    const row = (await screen.findByRole('rowheader', { name: 'Le Journal Tech' })).closest('tr')!
+    const row = (await screen.findByRole('rowheader', { name: /^Le Journal Tech/ })).closest('tr')!
     expect(within(row).getByText('Sans thème : non lue')).toBeInTheDocument()
     expect(within(row).getByText('Jamais lue')).toBeInTheDocument()
   })
@@ -78,7 +80,7 @@ describe('admin sources', () => {
       )
       const { user } = renderSources()
       await user.click(await screen.findByRole('button', { name: 'Modifier les thèmes de Le Journal Tech' }))
-      const dialog = await screen.findByRole('dialog', { name: 'Thèmes de « Le Journal Tech »' })
+      const dialog = await screen.findByRole('dialog', { name: frenchSpacing('Thèmes de « Le Journal Tech »') })
 
       // Current topics are picked, in order
       expect(await within(dialog).findByRole('button', { name: 'Technologie, thème 1' })).toHaveAttribute(
@@ -96,7 +98,7 @@ describe('admin sources', () => {
 
       expect(await screen.findByText('Thèmes de « Le Journal Tech » enregistrés')).toBeInTheDocument()
       expect(sent).toEqual({ topicIds: [3, 1] })
-      const row = screen.getByRole('rowheader', { name: 'Le Journal Tech' }).closest('tr')!
+      const row = screen.getByRole('rowheader', { name: /^Le Journal Tech/ }).closest('tr')!
       expect(within(row).getByText('Culture, Technologie')).toBeInTheDocument()
     })
 
@@ -110,7 +112,7 @@ describe('admin sources', () => {
       )
       const { user } = renderSources()
       await user.click(await screen.findByRole('button', { name: 'Modifier les thèmes de Sport Hebdo' }))
-      const dialog = await screen.findByRole('dialog', { name: 'Thèmes de « Sport Hebdo »' })
+      const dialog = await screen.findByRole('dialog', { name: frenchSpacing('Thèmes de « Sport Hebdo »') })
       await user.click(await within(dialog).findByRole('button', { name: 'Culture, thème 1' }))
       await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
@@ -162,7 +164,7 @@ describe('admin sources', () => {
     )
     const { user } = renderSources()
     await user.click(await screen.findByRole('button', { name: 'Réessayer' }))
-    expect(await screen.findByRole('rowheader', { name: 'Le Journal Tech' })).toBeInTheDocument()
+    expect(await screen.findByRole('rowheader', { name: /^Le Journal Tech/ })).toBeInTheDocument()
   })
 
   it('deactivates a source', async () => {
@@ -215,7 +217,7 @@ describe('admin sources', () => {
       language: 'fr',
       topicIds: [2, 1],
     })
-    const names = screen.getAllByRole('rowheader').map((cell) => cell.textContent)
+    const names = screen.getAllByRole('rowheader').map((cell) => cell.firstElementChild?.firstElementChild?.textContent)
     expect(names).toEqual(['Le Journal Tech', 'Revue Espace', 'Sport Hebdo'])
     expect(screen.getByLabelText('Nom')).toHaveValue('')
   })
@@ -265,11 +267,11 @@ describe('admin sources', () => {
       const { user } = renderSources()
       await user.click(await screen.findByRole('button', { name: 'Supprimer Sport Hebdo' }))
 
-      const dialog = screen.getByRole('dialog', { name: 'Supprimer « Sport Hebdo » ?' })
+      const dialog = screen.getByRole('dialog', { name: frenchSpacing('Supprimer « Sport Hebdo » ?') })
       await user.click(within(dialog).getByRole('button', { name: 'Supprimer' }))
 
       expect(await screen.findByText('Source supprimée')).toBeInTheDocument()
-      expect(screen.queryByRole('rowheader', { name: 'Sport Hebdo' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('rowheader', { name: /^Sport Hebdo/ })).not.toBeInTheDocument()
     })
 
     it('offers to deactivate a source that has articles (409)', async () => {
@@ -292,7 +294,7 @@ describe('admin sources', () => {
       expect(await screen.findByText('Source désactivée')).toBeInTheDocument()
       expect(patched).toEqual({ active: false })
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-      expect(screen.getByRole('rowheader', { name: 'Le Journal Tech' })).toBeInTheDocument()
+      expect(screen.getByRole('rowheader', { name: /^Le Journal Tech/ })).toBeInTheDocument()
     })
   })
 })

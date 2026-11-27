@@ -7,14 +7,14 @@ On a fresh install there is no topic, so the first admin cannot finish onboardin
 ## Access
 
 - `RequireAdmin` reads `role` from the cached profile (`GET /v1/me`); readers are sent back to the feed. `/admin` redirects to `/admin/sources`.
-- The tab bar shows an « Admin » tab to admins only. It opens the section, and `AdminLayout` shows segmented tabs (Sources, Thèmes) to switch pages, on every screen size.
+- The tab bar shows an « Admin » tab to admins only. It opens the section, and `AdminLayout` lists the pages (Sources, Thèmes) in a sticky « Administration » column on the left, the current one an ink pill; on phones (768px and below) the column becomes one row of pills above the page, scrolling sideways when it overflows. The admin's main area is wider than the other pages (`--admin-max-width`, 1240px) to make room for the column.
 - The API is the real gate: `/v1/admin/**` answers 403 to readers. The role is carried by the access token, and a renewal reads it from the database again. So on a 403 from `/v1/admin/**` the client renews the token once and replays the request: a reader promoted while logged in reaches the administration at once, without logging in again. If the replay still gets a 403 (demoted admin), the page shows « Vous n'avez pas accès à cette page. ».
 
 ## Sources (`/admin/sources`)
 
-**Table**: name, feed URL, language, topics in their order (« Sans thème : non lue » in red when a source has none, since the ingestion skips it), licence (« — » when empty), status, and actions « Désactiver » or « Activer », « Thèmes » and « Supprimer ». Each action button is labelled with the source name for screen readers (« Modifier les thèmes de <name> »).
+**Table**, four columns on the paper ground, rows separated by hairlines: the source (name, feed URL, then language · licence, the licence left out when empty), its topics in their order (« Sans thème : non lue » in red when a source has none, since the ingestion skips it), its state, and the text actions « Désactiver » or « Activer », « Modifier les thèmes » and « Supprimer ». Each action is labelled with the source name for screen readers (« Modifier les thèmes de <name> »). On wide screens the table has fixed columns (the source column takes the free width, its feed address ellipsed with the full one in `title` only if it still does not fit) and the three actions are stacked at the end of their cell. Below 1180px each source becomes a stacked block with its actions in a row.
 
-The status shows the Active / Inactive badge and, below, the ingestion's last read of the feed:
+The state shows « Active » with a filled ink dot or « Inactive » with a ring (the whole row then in secondary text) and, below, the ingestion's last read of the feed:
 
 | API fields | Shown |
 | --- | --- |
@@ -24,7 +24,7 @@ The status shows the Active / Inactive badge and, below, the ingestion's last re
 
 The API omits both fields when they are empty, and the types mark `topics` as optional: the screen reads `topics ?? []`.
 
-**Add a source**: « Ajouter une source » focuses the form below the table.
+**Add a source**: « Ajouter une source » (a secondary button: the form's « Vérifier et ajouter » is the page's one primary) focuses the « Nouvelle source » form below the table.
 
 | Field | Rule (`sourceSchema`) |
 | --- | --- |
@@ -35,7 +35,7 @@ The API omits both fields when they are empty, and the types mark `topics` as op
 | Licence | Optional, ≤ 200 characters |
 | Thèmes | 1 to 3 (`SOURCE_TOPICS_MAX`), in the order they are picked: « Choisissez au moins un thème. » |
 
-**Topics of a source.** `SourceTopicsPicker` lists the topics of the administration (`useAdminTopics`) as `Chip` toggles. Picking one appends it; each picked chip shows its rank in place of the check mark, its accessible name says it (« Culture, thème 2 ») and a line below repeats the order (« 1. Environnement · 2. Culture »). Once three are picked the others are disabled. The order matters: the ingestion gives the source's articles these topics with decreasing confidence, so the first one is their main topic for the recommender. With no topic at all, the picker links to « Créer les thèmes » (`/admin/themes`).
+**Topics of a source.** `SourceTopicsPicker` lists the topics of the administration (`useAdminTopics`) as `Chip` toggles. Picking one appends it; each picked chip turns ink and shows its rank in place of the check mark, its accessible name says it (« Culture, thème 2 ») and a summary read by screen readers only repeats the order (« 1. Environnement · 2. Culture », `aria-live`). In the « Modifier les thèmes » dialog the « Thèmes » label is hidden too (`hideLabel`), since the title says it, and « Enregistrer » stays the pale secondary until the selection differs from the saved one. Once three are picked the others are disabled. The order matters: the ingestion gives the source's articles these topics with decreasing confidence, so the first one is their main topic for the recommender. With no topic at all, the picker links to « Créer les thèmes » (`/admin/themes`).
 
 « Vérifier et ajouter » shows « Vérification du flux… » while the API downloads and checks the feed, which can take several seconds (5 s to connect and 10 s to answer, per request, redirects included). Errors:
 
@@ -63,8 +63,8 @@ The translations live in `feedProblem.ts`; keep them in sync with the API's docu
 ## Topics (`/admin/themes`)
 
 - **Create**: « Nouveau thème » + « Créer le thème ». Rule `topicSchema`: 1–50 characters with at least one letter or digit. A 409 means a topic with the same slug exists: the API derives the slug from the label without accents or case (« Jeux Vidéo » and « jeux video » collide).
-- **Table**: name, number of articles, number of interested readers (formatted « 1 284 »), « Renommer ».
-- **Rename in place**: the name cell becomes a field (selected text, focus), Enter saves, Escape cancels, focus returns to « Renommer ». Only the label changes; the slug, used by the recommendation service, never does.
+- **Table**: name, number of articles, number of interested readers (formatted « 1 284 », right-aligned), « Renommer ». Below 600px a row puts the name and « Renommer » on one line and the counts with their words (« 412 articles · 3 lecteurs intéressés ») under it.
+- **Rename in place**: the row becomes one line with the field (selected text, focus), « Enregistrer » (the pale secondary until the name changes) and « Annuler »; Enter saves, Escape cancels, focus returns to « Renommer ». Only the label changes; the slug, used by the recommendation service, never does.
 - Creating or renaming invalidates the readers' topic list (`['topics']`) and the profile (`['me']`), so the change shows up at once in onboarding and in the profile.
 
 ## Hooks

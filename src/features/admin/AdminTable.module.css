@@ -1,10 +1,7 @@
-/* Shared by the Sources and Thèmes tables. */
+/* Shared by the Sources and Thèmes pages: lists on the paper ground, rows parted by hairlines, no box around them. */
 
 .scroller {
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
 }
 
 .table {
@@ -14,27 +11,32 @@
 }
 
 .table thead th {
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-bg-subtle);
+  padding: 0 var(--space-4) var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.04em;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .table td,
 .table tbody th {
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-border);
-  vertical-align: middle;
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
 }
 
 .name {
-  font-weight: var(--font-weight-semibold);
-  text-align: left;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
 }
 
 .muted {
@@ -50,24 +52,33 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
-  white-space: nowrap;
+  gap: var(--space-1) var(--space-4);
 }
 
-/* Text buttons, as in the wireframe ("Désactiver · Supprimer"). */
+/* Text actions: underlined words, the destructive one in danger. */
 .action {
+  min-height: 2rem;
   padding: var(--space-1) 0;
   border: 0;
   background: none;
   color: var(--color-text);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .action:hover:not(:disabled) {
-  color: var(--color-text-secondary);
+  text-decoration-thickness: 2px;
+}
+
+.action:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .action:disabled {
@@ -79,32 +90,40 @@
   color: var(--color-danger);
 }
 
-.separator {
-  color: var(--color-text-secondary);
+/* A column header read by screen readers only (the actions column). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.panel {
+/* A page's own section (« Nouvelle source »): space and a heading, no box. */
+.section {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
 }
 
-.panelTitle {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: normal;
+.sectionTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--letter-spacing-title);
 }
 
 .formError {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-bg));
   color: var(--color-danger);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-7);
 }
