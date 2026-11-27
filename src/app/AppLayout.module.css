@@ -6,6 +6,10 @@
   padding: var(--space-4) var(--space-5) calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-6));
 }
 
+.main[data-wide] {
+  max-width: var(--admin-max-width);
+}
+
 .main[data-immersive] {
   max-width: none;
   padding: 0;

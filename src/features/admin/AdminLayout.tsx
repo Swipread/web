@@ -1,22 +1,37 @@
 import { NavLink, Outlet } from 'react-router'
 import styles from './AdminLayout.module.css'
 
-/** The tab bar has a single « Admin » entry: these tabs switch between the admin pages. */
+const pages = [
+  { to: '/admin/sources', label: 'Sources' },
+  { to: '/admin/themes', label: 'Thèmes' },
+]
+
+/**
+ * The tab bar has a single « Admin » entry: this column switches between the admin pages. On desktop it sits on the
+ * left of the page; on phones it becomes a row above the page title.
+ */
 export function AdminLayout() {
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    [styles.tab, isActive && styles.active].filter(Boolean).join(' ')
+  const linkClass = ({ isActive }: { isActive: boolean }) => [styles.link, isActive && styles.current].filter(Boolean).join(' ')
 
   return (
-    <>
-      <nav aria-label="Pages d'administration" className={styles.tabs}>
-        <NavLink to="/admin/sources" className={linkClass}>
-          Sources
-        </NavLink>
-        <NavLink to="/admin/themes" className={linkClass}>
-          Thèmes
-        </NavLink>
+    <div className={styles.layout}>
+      <nav aria-labelledby="admin-nav-title" className={styles.nav}>
+        <p id="admin-nav-title" className={styles.title}>
+          Administration
+        </p>
+        <ul className={styles.links}>
+          {pages.map((page) => (
+            <li key={page.to}>
+              <NavLink to={page.to} className={linkClass}>
+                {page.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
       </nav>
-      <Outlet />
-    </>
+      <div className={styles.content}>
+        <Outlet />
+      </div>
+    </div>
   )
 }

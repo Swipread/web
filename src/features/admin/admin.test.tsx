@@ -32,8 +32,8 @@ describe('admin access', () => {
     expect(await screen.findByRole('heading', { level: 1, name: "Sources d'articles" })).toBeInTheDocument()
     expect(within(nav).getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page')
 
-    // Tabs between the admin pages.
-    const adminTabs = screen.getByRole('navigation', { name: "Pages d'administration" })
+    // The column listing the admin pages.
+    const adminTabs = screen.getByRole('navigation', { name: 'Administration' })
     await user.click(within(adminTabs).getByRole('link', { name: 'Thèmes' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Thèmes' })).toBeInTheDocument()
     await user.click(within(adminTabs).getByRole('link', { name: 'Sources' }))

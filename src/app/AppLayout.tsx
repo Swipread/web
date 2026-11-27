@@ -8,11 +8,14 @@ import styles from './AppLayout.module.css'
 export function AppLayout() {
   const isAdmin = useMe().data?.role === 'ADMIN'
   // The feed is immersive: edge to edge, its own light behind it, its own top bar over it.
-  const immersive = useLocation().pathname === '/'
+  const { pathname } = useLocation()
+  const immersive = pathname === '/'
+  // Administration lays its navigation column beside the page: it gets a wider main area.
+  const wide = pathname.startsWith('/admin')
   return (
     <div className={styles.layout}>
       {!immersive && <TopBar tone="paper" />}
-      <main className={styles.main} data-immersive={immersive || undefined}>
+      <main className={styles.main} data-immersive={immersive || undefined} data-wide={wide || undefined}>
         <EmailVerificationBanner />
         <Outlet />
       </main>
