@@ -65,7 +65,8 @@ sequenceDiagram
 - **Refresh token.** It lives in the `swipread_refresh` cookie (HttpOnly, `SameSite=Strict`, path `/v1/auth`). JavaScript never sees it; the browser sends it to `/v1/auth/refresh`, `/v1/auth/logout` and `/v1/auth/password` (which keeps the session it belongs to when the password changes).
 - **Renewal** (`src/api/refresh.ts`):
   - on a 401 from any other endpoint, the client renews once and replays the request, body included;
-  - on a 403 from `/v1/admin/**` too, since the token may carry a role changed since it was issued (the renewal reads it again); a 403 elsewhere is final;
+  - a role changed since the token was issued (an admin promoting or demoting the account) is caught there too: the API checks the token's role against the account on every request and answers 401 « Role changed: renew the token », and the renewal reads the role again. So a promoted reader reaches the administration at once, and a demoted admin loses it at their next request;
+  - on a 403 from `/v1/admin/**` the client also renews and replays once: API versions before 1.3.0 answered 403 until the token was renewed. A 403 elsewhere is final;
   - before sending, it renews if the token expires within 60 seconds, and a timer checks every 30 seconds while the tab is visible, so the last events sent when the tab closes carry a valid token;
   - only one renewal runs at a time: concurrent requests share it, and other tabs wait on a Web Lock and reuse the token the first tab obtained (each renewal rotates the cookie);
   - a network failure during renewal surfaces as a network error and keeps the session; a 401 from `/v1/auth/refresh` ends it.

@@ -1,14 +1,14 @@
 # Administration
 
-A dashboard of the readers' activity and the pipeline's health, and the management of article sources and topics, for accounts with the `ADMIN` role. Code: `src/features/admin/`.
+A dashboard of the readers' activity and the pipeline's health, the management of article sources and topics, and of the accounts, for accounts with the `ADMIN` role. Code: `src/features/admin/`.
 
 On a fresh install there is no topic, so the first admin cannot finish onboarding: the administration stays reachable for admins without topics, and the onboarding's empty state links them to `/admin/themes`. Create the topics there, then pick yours.
 
 ## Access
 
 - `RequireAdmin` reads `role` from the cached profile (`GET /v1/me`); readers are sent back to the feed. `/admin` opens the dashboard.
-- The tab bar shows an « Admin » tab to admins only. It opens the section, and `AdminLayout` lists the pages (Tableau de bord, Sources, Thèmes) in a sticky « Administration » column on the left, the current one an ink pill; on phones (768px and below) the column becomes one row of pills above the page, scrolling sideways when it overflows. The admin's main area is wider than the other pages (`--admin-max-width`, 1240px) to make room for the column.
-- The API is the real gate: `/v1/admin/**` answers 403 to readers. The role is carried by the access token, and a renewal reads it from the database again. So on a 403 from `/v1/admin/**` the client renews the token once and replays the request: a reader promoted while logged in reaches the administration at once, without logging in again. If the replay still gets a 403 (demoted admin), the page shows « Vous n'avez pas accès à cette page. ».
+- The tab bar shows an « Admin » tab to admins only. It opens the section, and `AdminLayout` lists the pages (Tableau de bord, Sources, Thèmes, Lecteurs) in a sticky « Administration » column on the left, the current one an ink pill; on phones (768px and below) the column becomes one row of pills above the page, scrolling sideways when it overflows, scrolled so the current page's pill shows. The admin's main area is wider than the other pages (`--admin-max-width`, 1240px) to make room for the column.
+- The API is the real gate: `/v1/admin/**` answers 403 to readers. The role is carried by the access token, and the API checks it against the account on every request: a token whose role changed answers 401 « Role changed », and the client renews it and replays the request (see [Backend integration](../backend-integration.md)). So a reader promoted while logged in reaches the administration at once, without logging in again. A demoted admin gets a 403 after the renewal and the page shows « Vous n'avez pas accès à cette page. ».
 
 ## Dashboard (`/admin`)
 
@@ -90,12 +90,26 @@ The translations live in `feedProblem.ts`; keep them in sync with the API's docu
 - **Rename in place**: the row becomes one line with the field (selected text, focus), « Enregistrer » (the pale secondary until the name changes) and « Annuler »; Enter saves, Escape cancels, focus returns to « Renommer ». Only the label changes; the slug, used by the recommendation service, never does.
 - Creating or renaming invalidates the readers' topic list (`['topics']`) and the profile (`['me']`), so the change shows up at once in onboarding and in the profile.
 
+## Lecteurs (`/admin/lecteurs`)
+
+Every account, newest first (`GET /v1/admin/users`, 50 per page, « Charger plus » for the next one with `nextCursor`).
+
+- **Search**: « Rechercher un compte » (a search field) sends `q` once typing pauses for 300 ms, so each keystroke does not fire a request; the API searches the email and the display name, case ignored. While the new search loads the previous list stays, dimmed (`placeholderData: keepPreviousData`). No match: « Aucun compte ne correspond à « … » ».
+- **Table**, like the sources': the account (display name, or the email when there is none, then the email and « Membre depuis novembre 2026 »), the role (« Lecteur » or « Administrateur », with « Email non vérifié » below when so), the activity (« Actif il y a 2 h », « Actif le 22 nov. » or « Jamais actif », from the latest event, and « 42 articles ouverts ») and the text actions. Below 1000px each account becomes a stacked block. What the person read or liked is not shown: the API does not send it.
+- **Your own account** is marked « (vous) » and has no action, « Votre compte » in their place: the API refuses to change one's own role or delete one's own account (409), so at least one administrator always remains; one's own account is deleted from the profile.
+- **Role**: « Nommer administrateur » or « Retirer l'accès admin » opens a confirmation, then `PATCH /v1/admin/users/{id}` with `{ role }`, the row updated in place and a toast « Rôle de « … » : administrateur ». The change applies from the account's next request.
+- **Delete**: « Supprimer » opens a destructive confirmation saying the account, its topics, saved list and history are erased and that a mail tells the person; then `DELETE /v1/admin/users/{id}`, the row removed, « Compte supprimé ».
+- An account deleted meanwhile (404 on either action) leaves the list, the dialog closes and a toast says « Ce compte n'existe plus ». Both actions refresh the dashboard figures, which leave administrators out.
+
 ## Hooks
 
 | Hook | Query key / endpoint |
 | --- | --- |
 | `useAdminStats()` | `['admin', 'stats']`, `GET /v1/admin/stats` |
 | `useAdminStatus()` | `['admin', 'status']`, `GET /v1/admin/status` |
+| `useReaders(q)` | `['admin', 'users', q]`, `GET /v1/admin/users` (infinite, 50 per page) |
+| `useSetReaderRole()` | `PATCH /v1/admin/users/{id}` with `{ role }`; replaces the account in every cached search, invalidates `['admin', 'stats']` |
+| `useDeleteReader()` | `DELETE /v1/admin/users/{id}`; removes it from every cached search, invalidates `['admin', 'stats']` |
 | `useSources()` | `['admin', 'sources']`, `GET /v1/admin/sources` |
 | `useCreateSource()` | `POST /v1/admin/sources`; inserts the result in the cache, sorted by name |
 | `useSetSourceActive()` | `PATCH /v1/admin/sources/{id}` with `{ active }`; replaces the source in the cache |
@@ -107,4 +121,4 @@ The translations live in `feedProblem.ts`; keep them in sync with the API's docu
 
 ## Tests
 
-`features/admin/admin.test.tsx` (guard, navigation, dashboard at `/admin`, 403), `dashboard.test.tsx` (7-day figures and rates, 30-day switch, problems first with the link to the sources, retry, curve read with the arrow keys, table view), `sources.test.tsx` (list with topics, last read and articles of the last 7 days, quiet source and pageless articles, source without topics never read, empty state, retry, deactivate, header button focus, add after the feed check with ordered topics, validation, unknown topic (400), 422 and 409, topics changed in a new order, at least one and at most three topics, link when no topic exists, delete, 409 on delete offering deactivation), `adminTopics.test.tsx` (counts, empty state, retry, create and refresh reader topics, 409, letter-or-digit rule, rename, Escape, conflict on rename), `feedProblem.test.ts` (feed check and last read messages).
+`features/admin/admin.test.tsx` (guard, navigation, dashboard at `/admin`, 403), `dashboard.test.tsx` (7-day figures and rates, 30-day switch, problems first with the link to the sources, retry, curve read with the arrow keys, table view), `sources.test.tsx` (list with topics, last read and articles of the last 7 days, quiet source and pageless articles, source without topics never read, empty state, retry, deactivate, header button focus, add after the feed check with ordered topics, validation, unknown topic (400), 422 and 409, topics changed in a new order, at least one and at most three topics, link when no topic exists, delete, 409 on delete offering deactivation), `readers.test.tsx` (accounts with role and activity, no action on one's own, search sent once typing pauses and its empty result, next page, promote and demote after confirmation, delete, 404 meanwhile, retry, empty list), `adminTopics.test.tsx` (counts, empty state, retry, create and refresh reader topics, 409, letter-or-digit rule, rename, Escape, conflict on rename), `feedProblem.test.ts` (feed check and last read messages).

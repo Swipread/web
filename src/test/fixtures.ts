@@ -165,3 +165,33 @@ export const adminStatus: Schema<'AdminStatusResponse'> = {
   feedLast7Days: { shown: 9830, fromRecommendations: 9012 },
   mail: { pending: 0, failedLast7Days: 0 },
 }
+
+export const readers: Schema<'AdminUserResponse'>[] = [
+  {
+    id: 'u_lea',
+    email: 'lea.martin@example.test',
+    displayName: 'Léa Martin',
+    createdAt: '2026-11-02T09:00:00Z',
+    role: 'READER',
+    emailVerified: true,
+    lastActiveAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+    openedArticles: 42,
+  },
+  {
+    id: 'u_sam',
+    email: 'sam@example.test',
+    createdAt: '2026-10-20T09:00:00Z',
+    role: 'ADMIN',
+    emailVerified: false,
+    openedArticles: 0,
+  },
+  {
+    id: 'u_admin',
+    email: 'admin@example.test',
+    displayName: 'Admin',
+    createdAt: '2026-10-01T09:00:00Z',
+    role: 'ADMIN',
+    emailVerified: true,
+    openedArticles: 1,
+  },
+]

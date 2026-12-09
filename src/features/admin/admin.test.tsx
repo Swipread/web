@@ -38,6 +38,8 @@ describe('admin access', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Thèmes' })).toBeInTheDocument()
     await user.click(within(adminTabs).getByRole('link', { name: 'Sources' }))
     expect(await screen.findByRole('heading', { level: 1, name: "Sources d'articles" })).toBeInTheDocument()
+    await user.click(within(adminTabs).getByRole('link', { name: 'Lecteurs' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lecteurs' })).toBeInTheDocument()
     await user.click(within(adminTabs).getByRole('link', { name: 'Tableau de bord' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeInTheDocument()
   })

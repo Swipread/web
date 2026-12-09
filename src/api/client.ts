@@ -34,8 +34,9 @@ function withRefreshCookie(request: Request) {
   return new URL(request.url).pathname.startsWith('/v1/auth/') ? new Request(request, { credentials: 'include' }) : request
 }
 
-// The role travels in the access token: after a promotion, admin endpoints answer 403 until the token is renewed,
-// and the renewal reads the role from the database again.
+// The role travels in the access token, and the renewal reads it from the database again. Since API 1.3.0 a token
+// whose role no longer matches the account's answers 401 « Role changed » on any endpoint; earlier versions answered
+// 403 on admin endpoints until the token was renewed, hence the 403 renewal kept here.
 function isAdminEndpoint(url: string) {
   return new URL(url).pathname.startsWith('/v1/admin/')
 }

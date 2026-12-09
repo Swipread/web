@@ -13,6 +13,7 @@ All server state lives in one TanStack Query client (`src/api/queryClient.ts`: q
 | `['history']` | `useHistory` | `GET /v1/me/history` | infinite | Cursor pagination, 20 per page, flushes events first |
 | `['admin', 'stats']` | `useAdminStats` | `GET /v1/admin/stats` | query | Dashboard figures |
 | `['admin', 'status']` | `useAdminStatus` | `GET /v1/admin/status` | query | Dashboard health |
+| `['admin', 'users', q]` | `useReaders` | `GET /v1/admin/users` | infinite | One cache per search, 50 per page, the previous list kept while a search loads |
 | `['admin', 'sources']` | `useSources` | `GET /v1/admin/sources` | query | Sorted by name |
 | `['admin', 'topics']` | `useAdminTopics` | `GET /v1/admin/topics` | query | Sorted by label, with counts |
 
@@ -31,6 +32,8 @@ All server state lives in one TanStack Query client (`src/api/queryClient.ts`: q
 | Activate / deactivate a source | `useSetSourceActive` | Replaces the source in `['admin', 'sources']` |
 | Change a source's topics | `useSetSourceTopics` | Replaces the source in `['admin', 'sources']` |
 | Delete a source | `useDeleteSource` | Removes it from `['admin', 'sources']` |
+| Change an account's role | `useSetReaderRole` | Replaces it in every `['admin', 'users', …]`, invalidates `['admin', 'stats']` |
+| Delete an account | `useDeleteReader` | Removes it from every `['admin', 'users', …]`, invalidates `['admin', 'stats']` |
 | Create a topic | `useCreateTopic` | Inserts into `['admin', 'topics']`, **invalidates** `['topics']` and `['me']` |
 | Rename a topic | `useRenameTopic` | Replaces and re-sorts in `['admin', 'topics']`, invalidates `['topics']` and `['me']` |
 | Session ends (401) | unauthorized handler | `queryClient.clear()` |

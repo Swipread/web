@@ -28,7 +28,7 @@ The code is organised **by feature**, not by layer. A feature folder holds its p
 | `src/features/tracking/` | Event queue and the feed tracking hook |
 | `src/features/share/` | Web Share API with clipboard fallback |
 | `src/features/saved/`, `history/`, `profile/` | The corresponding pages and hooks |
-| `src/features/admin/` | Administration: dashboard, sources and topics, admin layout |
+| `src/features/admin/` | Administration: dashboard, sources, topics and accounts, admin layout |
 | `src/lib/` | Framework-free helpers: session storage, ids, French formatting, media queries |
 | `src/ui/` | Shared components (`Button`, `IconButton`, `TextField`, `Chip`, `ConfirmDialog`, `Toast`, state components…), icons, design tokens |
 | `src/test/` | msw server and default handlers, fixtures, render helpers, jsdom polyfills |
@@ -47,7 +47,7 @@ Routes use React Router in data mode (`createBrowserRouter`). Paths are in Frenc
 | `/centres-interet` | Topic picker | `RequireAuth` |
 | `/` | Feed (« Pour vous ») | `RequireAuth`, `RequireOnboarding` |
 | `/sauvegardes`, `/historique`, `/profil` | Saved, history, profile | `RequireAuth`, `RequireOnboarding` |
-| `/admin`, `/admin/sources`, `/admin/themes` | Administration: dashboard, sources, topics | … and `RequireAdmin` |
+| `/admin`, `/admin/sources`, `/admin/themes`, `/admin/lecteurs` | Administration: dashboard, sources, topics, accounts | … and `RequireAdmin` |
 
 - `RequireAuth` redirects to `/connexion?redirect=…` when there is no session; the login page sends the reader back afterwards.
 - `RequireOnboarding` loads the profile (`GET /v1/me`) and sends readers without topics to the picker. Admins without topics may still open `/admin/…`: on a fresh install no topic exists yet, and the administration is where they are created.

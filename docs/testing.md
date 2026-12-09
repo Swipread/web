@@ -31,8 +31,8 @@ The suite runs in jsdom and never calls a real server: the API is mocked with [M
 | --- | --- |
 | `setup.ts` | Starts msw, and after each test resets handlers, the event queue, the session and web storage. Stubs the browser APIs jsdom lacks (`IntersectionObserver`, `ResizeObserver` reporting a 600px width, `scrollIntoView`, `<dialog>`). Raises the `findBy*`/`waitFor` timeout to 5 s (the test timeout is 15 s, in `vite.config.ts`) so that slow CI runners do not fail |
 | `server.ts`, `apiUrl.ts` | The msw server and `apiUrl(path)`, which prefixes the test API base URL (`http://api.test`) |
-| `handlers.ts` | Default handlers: a regular reader's profile, topics, a feed page, saved and history items, admin lists, dashboard stats and status. `POST /v1/auth/refresh` answers 401 by default (no refresh cookie) |
-| `fixtures.ts` | Typed sample data: `me`, `admin`, `topics`, `token`, `feedItem()`, `feedPage()`, `savedItem()`, `historyItem()`, `adminStats`, `adminStatus`… |
+| `handlers.ts` | Default handlers: a regular reader's profile, topics, a feed page, saved and history items, admin lists, accounts, dashboard stats and status. `POST /v1/auth/refresh` answers 401 by default (no refresh cookie) |
+| `fixtures.ts` | Typed sample data: `me`, `admin`, `topics`, `token`, `feedItem()`, `feedPage()`, `savedItem()`, `historyItem()`, `adminStats`, `adminStatus`, `readers`… |
 | `render.tsx` | `renderWithProviders(ui)` and `renderRoutes(routes)`: QueryClient (no retries), memory router, toasts, and a `user-event` instance |
 | `intersectionObserver.ts` | `setVisible(element)` makes a feed card the current one |
 

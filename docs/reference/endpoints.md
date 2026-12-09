@@ -26,6 +26,9 @@ Every API endpoint the frontend calls, and where. Request and response shapes ar
 | POST | `/v1/admin/sources` | admin | `useCreateSource` | With `topicIds` (1 to 3, in order); the API checks the feed before saving |
 | PATCH | `/v1/admin/sources/{id}` | admin | `useSetSourceActive`, `useSetSourceTopics` | `{ active }` or `{ topicIds }` (partial update) |
 | DELETE | `/v1/admin/sources/{id}` | admin | `useDeleteSource` | 409 when the source has articles |
+| GET | `/v1/admin/users` | admin | `useReaders` | `q`, `cursor`, `limit=50`; newest first |
+| PATCH | `/v1/admin/users/{id}` | admin | `useSetReaderRole` | `{ role }`; 409 on one's own account |
+| DELETE | `/v1/admin/users/{id}` | admin | `useDeleteReader` | 409 on one's own account; the API mails the person |
 | GET | `/v1/admin/topics` | admin | `useAdminTopics` | With `articleCount` and `readerCount` |
 | POST | `/v1/admin/topics` | admin | `useCreateTopic` | `{ label }` |
 | PATCH | `/v1/admin/topics/{id}` | admin | `useRenameTopic` | `{ label }` |

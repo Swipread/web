@@ -1,0 +1,163 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.search {
+  max-width: 25rem;
+}
+
+/* While a new search loads, the previous list stays, dimmed. */
+.stale {
+  opacity: 0.55;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+/* Fixed columns: the account column gives way (its email ellipsed), the others keep their phrases whole. */
+.table {
+  table-layout: fixed;
+}
+
+.table th:nth-child(2),
+.table td:nth-child(2) {
+  width: 10rem;
+}
+
+.table th:nth-child(3),
+.table td:nth-child(3) {
+  width: 11rem;
+}
+
+.table th:nth-child(4),
+.table td:nth-child(4) {
+  width: 12rem;
+  text-align: right;
+}
+
+.table tbody th {
+  font-weight: var(--font-weight-regular);
+}
+
+/* Account column: name, email, then since when. */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.you {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+}
+
+.email {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.role,
+.activity {
+  line-height: var(--line-height-base);
+}
+
+.roleName {
+  display: block;
+  font-weight: var(--font-weight-semibold);
+}
+
+.activity > span:first-child {
+  display: block;
+}
+
+/* Desktop: the actions stacked at the end of the cell, like the sources'. */
+.rowActions > div {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.rowActions button {
+  min-height: 0;
+  padding-block: 0;
+  line-height: var(--line-height-base);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+
+/* Narrow windows and phones: each account becomes a block, its columns stacked. */
+@media (max-width: 1000px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table {
+    table-layout: auto;
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table tbody th,
+  .table tbody td,
+  .table td:nth-child(n) {
+    width: auto;
+    padding: 0;
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  /* Role and activity each on one line: the main word, then its detail. */
+  .role,
+  .activity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+
+  .rowActions {
+    margin-top: var(--space-1);
+  }
+
+  .rowActions > div {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .rowActions button {
+    min-height: 2rem;
+    padding-block: var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stale {
+    transition: none;
+  }
+}
