@@ -210,11 +210,12 @@
 }
 
 /*
- * Wide landscape screens (the user's choice, 2026-11-21): two columns, so a horizontal screen is used in its width rather than
- * squashed into a phone column: the 16:9 photo on the left, the text on the right, the pair centred vertically.
+ * Wide landscape feeds (the user's choice, 2026-11-21): two columns, so a horizontal screen is used in its width
+ * rather than squashed into a phone column. Measured on the scroller, not the window, so a feed shown in a smaller
+ * frame keeps one column: the 16:9 photo on the left, the text on the right, the pair centred vertically.
  * An article without an image keeps the single centred column.
  */
-@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+@container (min-width: 1024px) and (min-aspect-ratio: 5/4) {
   .card:not(.noImage) {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
