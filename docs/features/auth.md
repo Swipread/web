@@ -57,11 +57,11 @@ Server errors are mapped back onto the form: 409 → « Cet email est déjà uti
 
 Sign-up sends a mail with a link to `/verifier-email?token=…`, valid 24 hours. The account works at once; `GET /v1/me` says `emailVerified`.
 
-**Banner.** `EmailVerificationBanner`, at the top of every page of `AppLayout`, shows while `emailVerified` is `false`: « Confirmez votre adresse : un lien a été envoyé à <email>. », with « Renvoyer le lien » and « Plus tard ».
+**Banner.** `EmailVerificationBanner`, at the top of every page of `AppLayout`, shows while `emailVerified` is `false`: « Confirmez votre adresse : un lien a été envoyé à <email>. Renvoyer le lien », the resend action being an underlined word in the sentence, then « Plus tard » at the end of the row. Up to 600 px wide it drops the address (« Confirmez votre adresse. Renvoyer le lien ») to stay two lines high; the resend toast repeats the address.
 
 - « Renvoyer le lien »: toast « Nouveau lien envoyé à <email> »; on 429 (a link less than a minute old, or five today) « Un lien vient d’être envoyé. Réessayez dans une minute. »; on 409 (already confirmed, in another tab) the profile is reloaded and the banner goes.
 - « Plus tard » hides it until the tab is closed (`sessionStorage`, key `swipread.verifyBanner.dismissed`).
-- Its height is published as the CSS variable `--notice-height`, which the feed takes off its full-screen height, so the card still fits the viewport.
+- Its height is published as the CSS variable `--notice-height`, which the feed takes off its full-screen height; the card sizes itself on that remaining height (see [Feed](feed.md)).
 
 **Page `/verifier-email`.** On load it sends the token once (a ref guards against StrictMode's double effect: a token works only once).
 

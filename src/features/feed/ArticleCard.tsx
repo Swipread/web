@@ -21,6 +21,9 @@ type Props = {
   onOpen?: () => void
 }
 
+/** Past this many characters a title keeps the regular size even without a photo, so it never pushes the actions off the card. */
+const LONG_TITLE = 80
+
 /** One article over the ambient field: photo, source, title, summary, why it is here, actions, then reading. */
 export function ArticleCard({
   card,
@@ -71,7 +74,7 @@ export function ArticleCard({
           ))}
         </p>
       )}
-      <h2 id={titleId} className={styles.title}>
+      <h2 id={titleId} className={styles.title} data-long={(card.title ?? '').length > LONG_TITLE || undefined}>
         {frenchSpacing(card.title ?? '')}
       </h2>
       {card.summary && <p className={styles.summary}>{card.summary}</p>}

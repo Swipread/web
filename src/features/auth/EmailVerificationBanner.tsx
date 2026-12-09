@@ -17,6 +17,7 @@ function wasDismissed() {
 
 /**
  * Reminds a reader who has not clicked the link sent at sign-up. « Plus tard » hides it until the tab is closed.
+ * One line on a computer; on a phone it drops the address (the resend toast repeats it) to stay two lines high.
  * Its height is published as --notice-height, which full-height pages (the feed) take off their own.
  */
 export function EmailVerificationBanner() {
@@ -70,16 +71,25 @@ export function EmailVerificationBanner() {
     <div ref={ref} className={styles.wrapper}>
       <div className={styles.banner} role="region" aria-label="Confirmation de l'adresse e-mail">
         <p className={styles.text}>
-          Confirmez votre adresse : un lien a été envoyé à <strong>{me.data?.email}</strong>.
-        </p>
-        <div className={styles.actions}>
-          <Button variant="secondary" onClick={send} loading={resend.isPending}>
+          Confirmez votre adresse
+          <span className={styles.detail}>
+            {' '}
+            : un lien a été envoyé à <strong>{me.data?.email}</strong>
+          </span>
+          .{' '}
+          <button
+            type="button"
+            className={styles.resend}
+            onClick={send}
+            disabled={resend.isPending}
+            aria-busy={resend.isPending || undefined}
+          >
             Renvoyer le lien
-          </Button>
-          <Button variant="ghost" onClick={dismiss}>
-            Plus tard
-          </Button>
-        </div>
+          </button>
+        </p>
+        <Button variant="ghost" onClick={dismiss} className={styles.later}>
+          Plus tard
+        </Button>
       </div>
     </div>
   )

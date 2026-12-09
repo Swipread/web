@@ -75,6 +75,15 @@ describe('feed', () => {
     expect(within(card).getByRole('link', { name: "Lire l'article chez Le Journal Tech (nouvel onglet)" })).toBeInTheDocument()
   })
 
+  it('marks a long title so it keeps the regular size without a photo', async () => {
+    const long = 'Un titre très long qui raconte tout ce qui se passe, ses causes, ses suites et ce que chacun en pense'
+    serveFeed([feedItem({ title: long, imageUrl: undefined }), feedItem({ title: 'Titre court', imageUrl: undefined })])
+    renderRoutes(routes)
+
+    expect(await screen.findByRole('heading', { name: long })).toHaveAttribute('data-long', 'true')
+    expect(screen.getByRole('heading', { name: 'Titre court' })).not.toHaveAttribute('data-long')
+  })
+
   it('shows no reading time when the word count comes from the summary only', async () => {
     serveFeed([feedItem({ title: 'Une vidéo', wordCount: 40, wordCountFromSummary: true })])
     renderRoutes(routes)
