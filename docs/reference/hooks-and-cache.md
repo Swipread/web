@@ -11,6 +11,8 @@ All server state lives in one TanStack Query client (`src/api/queryClient.ts`: q
 | `['feed']` | `useFeed` | `GET /v1/feed` | infinite | `staleTime: Infinity`, `gcTime` 30 min, page param is a counter |
 | `['saved']` | `useSaved` | `GET /v1/me/saved` | infinite | Cursor pagination, 20 per page, flushes events first |
 | `['history']` | `useHistory` | `GET /v1/me/history` | infinite | Cursor pagination, 20 per page, flushes events first |
+| `['admin', 'stats']` | `useAdminStats` | `GET /v1/admin/stats` | query | Dashboard figures |
+| `['admin', 'status']` | `useAdminStatus` | `GET /v1/admin/status` | query | Dashboard health |
 | `['admin', 'sources']` | `useSources` | `GET /v1/admin/sources` | query | Sorted by name |
 | `['admin', 'topics']` | `useAdminTopics` | `GET /v1/admin/topics` | query | Sorted by label, with counts |
 

@@ -276,6 +276,24 @@ export interface paths {
         patch: operations["update"];
         trace?: never;
     };
+    "/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an account and its personal data (not your own); the person is told by mail */
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        /** Change the role of an account (not your own); it applies from the account's next request */
+        patch: operations["changeRole"];
+        trace?: never;
+    };
     "/v1/admin/topics/{id}": {
         parameters: {
             query?: never;
@@ -304,7 +322,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete a source that has no articles */
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         /** Activate or deactivate a source, or change its topics */
@@ -371,6 +389,57 @@ export interface paths {
         };
         /** Next page of recommended articles */
         get: operations["feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts, newest first; q searches the email and the display name */
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pipeline health: ingestion, share of the feed served by the recommendation service, mail queue */
+        get: operations["status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard figures: readers, reading and reactions over 7 and 30 days, and reading per day */
+        get: operations["stats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -481,6 +550,29 @@ export interface components {
             /** @description One to three distinct topic ids, in order: the source's articles inherit them, the first being their main topic */
             topicIds: number[];
         };
+        /** @description The source's articles ingested in the last 7 days */
+        SourceArticleStats: {
+            /**
+             * Format: int64
+             * @description Articles ingested in the last 7 days
+             */
+            last7Days?: number;
+            /**
+             * Format: int64
+             * @description Of those, articles under 150 words counted on their page (videos, live pages, briefs)
+             */
+            shortLast7Days?: number;
+            /**
+             * Format: int64
+             * @description Of those, articles counted on their feed summary only (page not readable)
+             */
+            summaryOnlyLast7Days?: number;
+            /**
+             * Format: date-time
+             * @description When the source's newest article was ingested; null if it has none
+             */
+            lastIngestedAt?: string;
+        };
         SourceResponse: {
             /** Format: int32 */
             id?: number;
@@ -501,6 +593,7 @@ export interface components {
             lastFetchedAt?: string;
             /** @description Error of the last read; null when it succeeded */
             lastError?: string;
+            articleStats?: components["schemas"]["SourceArticleStats"];
         };
         UpdateMeRequest: {
             displayName: string;
@@ -520,6 +613,30 @@ export interface components {
             /** @description The reader clicked the link sent to their email address */
             emailVerified?: boolean;
             topics?: components["schemas"]["TopicResponse"][];
+        };
+        UpdateUserRoleRequest: {
+            /** @enum {string} */
+            role: "READER" | "ADMIN";
+        };
+        AdminUserResponse: {
+            id?: string;
+            email?: string;
+            displayName?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** @enum {string} */
+            role?: "READER" | "ADMIN";
+            emailVerified?: boolean;
+            /**
+             * Format: date-time
+             * @description Latest event of the account (view, open, like…); omitted if none
+             */
+            lastActiveAt?: string;
+            /**
+             * Format: int64
+             * @description Articles the account opened at their publisher
+             */
+            openedArticles?: number;
         };
         UpdateSourceRequest: {
             /** @description Inactive sources are skipped by the ingestion */
@@ -600,6 +717,161 @@ export interface components {
         };
         FeedResponse: {
             items?: components["schemas"]["FeedItem"][];
+        };
+        AdminUsersPageResponse: {
+            items?: components["schemas"]["AdminUserResponse"][];
+            nextCursor?: string;
+        };
+        /** @description Health of the pipeline: ingestion, where the feed came from, and mail */
+        AdminStatusResponse: {
+            /** Format: date-time */
+            generatedAt?: string;
+            ingestion?: components["schemas"]["IngestionStatus"];
+            /** @description Articles shown to readers (impressions) and how many came from the recommendation service rather than the fallback feed */
+            feedLast24Hours?: components["schemas"]["FeedServed"];
+            feedLast7Days?: components["schemas"]["FeedServed"];
+            mail?: components["schemas"]["MailStatus"];
+        };
+        FeedServed: {
+            /**
+             * Format: int64
+             * @description Distinct reader–article impressions; administrators left out
+             */
+            shown?: number;
+            /**
+             * Format: int64
+             * @description Of those, articles from a recommendation batch
+             */
+            fromRecommendations?: number;
+        };
+        IngestionStatus: {
+            /**
+             * Format: int64
+             * @description Active sources
+             */
+            activeSources?: number;
+            /**
+             * Format: int64
+             * @description Active sources whose last read failed
+             */
+            failingSources?: number;
+            /**
+             * Format: int64
+             * @description Active sources without topics (skipped by the ingestion)
+             */
+            sourcesWithoutTopics?: number;
+            /**
+             * Format: date-time
+             * @description Latest successful read of an active source; null if none was ever read
+             */
+            lastReadAt?: string;
+            /**
+             * Format: int64
+             * @description Articles ingested in the last 24 hours
+             */
+            articlesLast24Hours?: number;
+        };
+        MailStatus: {
+            /**
+             * Format: int64
+             * @description Mails waiting to be sent or retried
+             */
+            pending?: number;
+            /**
+             * Format: date-time
+             * @description When the oldest waiting mail was queued; null if none
+             */
+            oldestPendingAt?: string;
+            /**
+             * Format: int64
+             * @description Mails given up in the last 7 days
+             */
+            failedLast7Days?: number;
+        };
+        /** @description Dashboard figures. Administrators are left out of every figure except `readers.admins`. */
+        AdminStatsResponse: {
+            /** Format: date-time */
+            generatedAt?: string;
+            readers?: components["schemas"]["ReaderTotals"];
+            /** @description The last 7 days, rolling */
+            last7Days?: components["schemas"]["PeriodStats"];
+            /** @description The last 30 days, rolling */
+            last30Days?: components["schemas"]["PeriodStats"];
+            /** @description Opened and completely read articles per day (Europe/Paris), the last 30 days, oldest first, today last */
+            daily?: components["schemas"]["DailyReading"][];
+        };
+        DailyReading: {
+            /** Format: date */
+            date?: string;
+            /** Format: int64 */
+            opened?: number;
+            /** Format: int64 */
+            read?: number;
+        };
+        /** @description Figures over a rolling period. Viewed, opened and read count each reader–article pair once. */
+        PeriodStats: {
+            /**
+             * Format: int64
+             * @description Reader accounts created in the period
+             */
+            newReaders?: number;
+            /**
+             * Format: int64
+             * @description Readers with at least one view event in the period
+             */
+            activeReaders?: number;
+            /**
+             * Format: int64
+             * @description Articles viewed
+             */
+            viewed?: number;
+            /**
+             * Format: int64
+             * @description Articles opened at their publisher
+             */
+            opened?: number;
+            /**
+             * Format: int64
+             * @description Articles read completely (read event)
+             */
+            read?: number;
+            /**
+             * Format: int64
+             * @description Articles liked in the period and still liked
+             */
+            liked?: number;
+            /**
+             * Format: int64
+             * @description Articles saved in the period and still saved
+             */
+            saved?: number;
+            /**
+             * Format: int64
+             * @description Share events
+             */
+            shared?: number;
+            /**
+             * Format: int64
+             * @description Articles marked « not interested » in the period
+             */
+            hidden?: number;
+        };
+        ReaderTotals: {
+            /**
+             * Format: int64
+             * @description Reader accounts
+             */
+            total?: number;
+            /**
+             * Format: int64
+             * @description Reader accounts whose email address is not verified
+             */
+            unverified?: number;
+            /**
+             * Format: int64
+             * @description Administrator accounts, counted apart
+             */
+            admins?: number;
         };
         FieldError: {
             field?: string;
@@ -1351,6 +1623,142 @@ export interface operations {
             };
         };
     };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Account deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Requires the ADMIN role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unknown account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Your own account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    changeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Requires the ADMIN role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unknown account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Your own account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     relabel: {
         parameters: {
             query?: never;
@@ -1413,7 +1821,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1687,6 +2095,133 @@ export interface operations {
             };
             /** @description Missing or invalid access token */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: {
+                q?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUsersPageResponse"];
+                };
+            };
+            /** @description Invalid request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Requires the ADMIN role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStatusResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Requires the ADMIN role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStatsResponse"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Requires the ADMIN role */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

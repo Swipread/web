@@ -11,6 +11,21 @@ configure({ asyncUtilTimeout: 5_000 })
 
 // Browser APIs missing from jsdom.
 vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
+// Charts measure their frame: every observed element reports a 600px width.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    private readonly callback: ResizeObserverCallback
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback
+    }
+    observe(target: Element) {
+      this.callback([{ target, contentRect: { width: 600 } } as ResizeObserverEntry], this as unknown as ResizeObserver)
+    }
+    unobserve() {}
+    disconnect() {}
+  },
+)
 Element.prototype.scrollIntoView = function scrollIntoView() {}
 // Modal dialogs: only the open state and the close event matter in tests.
 HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

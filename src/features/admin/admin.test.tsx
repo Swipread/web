@@ -29,7 +29,7 @@ describe('admin access', () => {
     const nav = await screen.findByRole('navigation', { name: 'Navigation principale' })
 
     await user.click(await within(nav).findByRole('link', { name: 'Admin' }))
-    expect(await screen.findByRole('heading', { level: 1, name: "Sources d'articles" })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeInTheDocument()
     expect(within(nav).getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page')
 
     // The column listing the admin pages.
@@ -38,13 +38,20 @@ describe('admin access', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Thèmes' })).toBeInTheDocument()
     await user.click(within(adminTabs).getByRole('link', { name: 'Sources' }))
     expect(await screen.findByRole('heading', { level: 1, name: "Sources d'articles" })).toBeInTheDocument()
+    await user.click(within(adminTabs).getByRole('link', { name: 'Tableau de bord' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeInTheDocument()
   })
 
-  it('opens the sources page from /admin', async () => {
+  it('opens the dashboard at /admin, its link current only there', async () => {
     server.use(http.get(apiUrl('/v1/me'), () => HttpResponse.json(admin)))
-    const { router } = renderRoutes(routes, { path: '/admin' })
-    expect(await screen.findByRole('heading', { level: 1, name: "Sources d'articles" })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/admin/sources')
+    const { user } = renderRoutes(routes, { path: '/admin' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' })).toBeInTheDocument()
+    const adminTabs = screen.getByRole('navigation', { name: 'Administration' })
+    expect(within(adminTabs).getByRole('link', { name: 'Tableau de bord' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(within(adminTabs).getByRole('link', { name: 'Thèmes' }))
+    await screen.findByRole('heading', { level: 1, name: 'Thèmes' })
+    expect(within(adminTabs).getByRole('link', { name: 'Tableau de bord' })).not.toHaveAttribute('aria-current')
   })
 
   it('explains a 403 from the API (role removed since login)', async () => {

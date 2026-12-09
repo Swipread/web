@@ -1,0 +1,193 @@
+/* Ink only: « Ouverts » in ink, « Lus en entier » in the secondary text grey; the legend names both. */
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.keyValue {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.swatch,
+.lineKey {
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.frame {
+  position: relative;
+  min-height: 200px;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+  border-radius: var(--radius-sm);
+}
+
+.svg:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.crosshair {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line.opened {
+  stroke: var(--color-ink);
+}
+
+.line.read {
+  stroke: var(--color-text-secondary);
+}
+
+.dot {
+  stroke: var(--color-bg);
+  stroke-width: 2;
+}
+
+.dot.opened {
+  fill: var(--color-ink);
+}
+
+.dot.read {
+  fill: var(--color-text-secondary);
+}
+
+.swatch.opened,
+.lineKey.opened {
+  color: var(--color-ink);
+}
+
+.swatch.read,
+.lineKey.read {
+  color: var(--color-text-secondary);
+}
+
+.hit {
+  fill: transparent;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -100%);
+  min-width: 10rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+}
+
+.tooltipDate {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.tooltipRow strong {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tableToggle {
+  align-self: flex-start;
+  min-height: 2rem;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tableToggle:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.tableWrap {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-weight: var(--font-weight-regular);
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table td {
+  text-align: right;
+}

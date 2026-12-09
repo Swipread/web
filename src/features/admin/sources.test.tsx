@@ -41,6 +41,8 @@ describe('admin sources', () => {
     // Topics in their order, and the last read by the ingestion
     expect(within(row).getByText('Technologie, Science')).toBeInTheDocument()
     expect(within(row).getByText('Lue il y a 5 min')).toBeInTheDocument()
+    // What it brought in the last 7 days
+    expect(within(row).getByText('38 articles en 7 j, dont 3 courts')).toBeInTheDocument()
 
     const inactive = screen.getByRole('rowheader', { name: /^Sport Hebdo/ }).closest('tr')!
     expect(within(inactive).getByText('Inactive')).toBeInTheDocument()
@@ -49,6 +51,26 @@ describe('admin sources', () => {
     expect(
       within(inactive).getByText('Lecture en échec : Le flux a répondu par une erreur HTTP 404.'),
     ).toBeInTheDocument()
+    expect(within(inactive).getByText('Aucun article')).toBeInTheDocument()
+  })
+
+  it('says when a quiet source brought its last article', async () => {
+    const lastIngestedAt = new Date(Date.now() - 3 * 86_400_000).toISOString()
+    const quiet = { last7Days: 0, shortLast7Days: 0, summaryOnlyLast7Days: 0, lastIngestedAt }
+    const pageless = { last7Days: 1, shortLast7Days: 1, summaryOnlyLast7Days: 1 }
+    server.use(
+      http.get(apiUrl('/v1/admin/sources'), () =>
+        HttpResponse.json([
+          { ...sources[0], articleStats: quiet },
+          { ...sources[1], articleStats: pageless },
+        ]),
+      ),
+    )
+    renderSources()
+    const row = (await screen.findByRole('rowheader', { name: /^Le Journal Tech/ })).closest('tr')!
+    expect(within(row).getByText('Aucun article en 7 j, dernier il y a 3 j')).toBeInTheDocument()
+    const other = screen.getByRole('rowheader', { name: /^Sport Hebdo/ }).closest('tr')!
+    expect(within(other).getByText('1 article en 7 j, dont 1 court et 1 sans page lisible')).toBeInTheDocument()
   })
 
   it('flags a source without topics, never read', async () => {

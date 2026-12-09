@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 import styles from './AdminLayout.module.css'
 
 const pages = [
+  { to: '/admin', label: 'Tableau de bord', end: true },
   { to: '/admin/sources', label: 'Sources' },
   { to: '/admin/themes', label: 'Thèmes' },
 ]
@@ -22,7 +23,7 @@ export function AdminLayout() {
         <ul className={styles.links}>
           {pages.map((page) => (
             <li key={page.to}>
-              <NavLink to={page.to} className={linkClass}>
+              <NavLink to={page.to} end={page.end} className={linkClass}>
                 {page.label}
               </NavLink>
             </li>

@@ -11,7 +11,7 @@ import { LoadingState } from '../../ui/LoadingState'
 import { PageHeader } from '../../ui/PageHeader'
 import { TextField } from '../../ui/TextField'
 import { useToast } from '../../ui/toastContext'
-import { formatRelativeDate } from '../../lib/format'
+import { formatActionDate, formatCount, formatRelativeDate } from '../../lib/format'
 import { frenchSpacing } from '../../lib/typography'
 import { feedCheckMessage, feedReadMessage } from './feedProblem'
 import { sourceSchema, sourceTopicsFormSchema, type SourceValues } from './schemas'
@@ -120,6 +120,7 @@ function SourcesTable({ sources }: { sources: Source[] }) {
                       {source.active ? 'Active' : 'Inactive'}
                     </span>
                     <ReadState source={source} />
+                    <ArticleState source={source} />
                   </td>
                   <td className={styles.rowActions}>
                     <div className={table.actions}>
@@ -171,12 +172,37 @@ function ReadState({ source }: { source: Source }) {
   const when = formatRelativeDate(source.lastFetchedAt)
   if (!when) return <span className={`${styles.readState} ${table.muted}`}>Jamais lue</span>
   return (
+    <span className={`${styles.readState} ${table.muted}`}>Lue {lowerFirst(when)}</span>
+  )
+}
+
+/**
+ * What the source brought in the last 7 days: its articles, how many are short (videos, live pages, briefs) or counted
+ * on their summary only (page not readable), else when its last article came in.
+ */
+function ArticleState({ source }: { source: Source }) {
+  const stats = source.articleStats
+  const week = stats?.last7Days ?? 0
+  if (!week) {
+    const last = formatActionDate('dernier', stats?.lastIngestedAt)
+    return (
+      <span className={`${styles.readState} ${table.muted}`}>
+        {last ? `Aucun article en 7\u00a0j, ${last}` : 'Aucun article'}
+      </span>
+    )
+  }
+  const details = [
+    stats?.shortLast7Days ? `${formatCount(stats.shortLast7Days)}\u00a0court${stats.shortLast7Days > 1 ? 's' : ''}` : null,
+    stats?.summaryOnlyLast7Days ? `${formatCount(stats.summaryOnlyLast7Days)} sans page lisible` : null,
+  ].filter(Boolean)
+  return (
     <span className={`${styles.readState} ${table.muted}`}>
-      Lue {when.charAt(0).toLowerCase()}
-      {when.slice(1)}
+      {`${formatCount(week)}\u00a0article${week > 1 ? 's' : ''} en 7\u00a0j${details.length ? `, dont ${details.join(' et ')}` : ''}`}
     </span>
   )
 }
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 
 /** Changes a source's topics; the articles already ingested keep theirs. */
 function SourceTopicsDialog({ source, onClose }: { source: Source | null; onClose: () => void }) {

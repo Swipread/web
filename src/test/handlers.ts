@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from 'msw'
-import { adminTopics, feedPage, historyItem, me, savedItem, sources, topics } from './fixtures'
+import { adminStats, adminStatus, adminTopics, feedPage, historyItem, me, savedItem, sources, topics } from './fixtures'
 import { apiUrl } from './apiUrl'
 
 /** Default handlers shared by all tests; override per test with `server.use(...)`. */
@@ -19,4 +19,6 @@ export const handlers: RequestHandler[] = [
   http.get(apiUrl('/v1/me/history'), () => HttpResponse.json({ items: [historyItem()] })),
   http.get(apiUrl('/v1/admin/sources'), () => HttpResponse.json(sources)),
   http.get(apiUrl('/v1/admin/topics'), () => HttpResponse.json(adminTopics)),
+  http.get(apiUrl('/v1/admin/stats'), () => HttpResponse.json(adminStats)),
+  http.get(apiUrl('/v1/admin/status'), () => HttpResponse.json(adminStatus)),
 ]

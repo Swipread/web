@@ -20,7 +20,9 @@ Every API endpoint the frontend calls, and where. Request and response shapes ar
 | POST | `/v1/events` | bearer | `tracker` | `{ sessionId, events[≤100] }`, answers 202 with accepted and duplicate counts |
 | GET | `/v1/me/saved` | bearer | `useSaved` | `cursor`, `limit=20` |
 | GET | `/v1/me/history` | bearer | `useHistory` | `cursor`, `limit=20` |
-| GET | `/v1/admin/sources` | admin | `useSources` | |
+| GET | `/v1/admin/stats` | admin | `useAdminStats` | Readers and activity over 7 and 30 days, opened/read per day; administrators left out |
+| GET | `/v1/admin/status` | admin | `useAdminStatus` | Ingestion, share of the feed from the recommendations, mail queue |
+| GET | `/v1/admin/sources` | admin | `useSources` | With `articleStats` (last 7 days) |
 | POST | `/v1/admin/sources` | admin | `useCreateSource` | With `topicIds` (1 to 3, in order); the API checks the feed before saving |
 | PATCH | `/v1/admin/sources/{id}` | admin | `useSetSourceActive`, `useSetSourceTopics` | `{ active }` or `{ topicIds }` (partial update) |
 | DELETE | `/v1/admin/sources/{id}` | admin | `useDeleteSource` | 409 when the source has articles |

@@ -1,14 +1,35 @@
 # Administration
 
-Management of article sources and topics, for accounts with the `ADMIN` role. Code: `src/features/admin/`.
+A dashboard of the readers' activity and the pipeline's health, and the management of article sources and topics, for accounts with the `ADMIN` role. Code: `src/features/admin/`.
 
 On a fresh install there is no topic, so the first admin cannot finish onboarding: the administration stays reachable for admins without topics, and the onboarding's empty state links them to `/admin/themes`. Create the topics there, then pick yours.
 
 ## Access
 
-- `RequireAdmin` reads `role` from the cached profile (`GET /v1/me`); readers are sent back to the feed. `/admin` redirects to `/admin/sources`.
-- The tab bar shows an « Admin » tab to admins only. It opens the section, and `AdminLayout` lists the pages (Sources, Thèmes) in a sticky « Administration » column on the left, the current one an ink pill; on phones (768px and below) the column becomes one row of pills above the page, scrolling sideways when it overflows. The admin's main area is wider than the other pages (`--admin-max-width`, 1240px) to make room for the column.
+- `RequireAdmin` reads `role` from the cached profile (`GET /v1/me`); readers are sent back to the feed. `/admin` opens the dashboard.
+- The tab bar shows an « Admin » tab to admins only. It opens the section, and `AdminLayout` lists the pages (Tableau de bord, Sources, Thèmes) in a sticky « Administration » column on the left, the current one an ink pill; on phones (768px and below) the column becomes one row of pills above the page, scrolling sideways when it overflows. The admin's main area is wider than the other pages (`--admin-max-width`, 1240px) to make room for the column.
 - The API is the real gate: `/v1/admin/**` answers 403 to readers. The role is carried by the access token, and a renewal reads it from the database again. So on a 403 from `/v1/admin/**` the client renews the token once and replays the request: a reader promoted while logged in reaches the administration at once, without logging in again. If the replay still gets a 403 (demoted admin), the page shows « Vous n'avez pas accès à cette page. ».
+
+## Dashboard (`/admin`)
+
+`DashboardPage` reads `GET /v1/admin/stats` (activity figures) and `GET /v1/admin/status` (pipeline health); either failing shows the error with « Réessayer », which reloads the one that failed. The subtitle says administrators are left out of the figures (the API excludes them) and when the figures were computed (`generatedAt`). Top to bottom:
+
+1. **What needs attention.** « Tout fonctionne », or one red line per problem, with « Voir les sources » when the fix is there:
+
+   | Condition (`/v1/admin/status`) | Line |
+   | --- | --- |
+   | `ingestion.failingSources` > 0 | « 2 sources en échec de lecture » |
+   | `ingestion.sourcesWithoutTopics` > 0 | « 1 source active sans thème, donc non lue » |
+   | `feedLast24Hours.shown` > 0 and `fromRecommendations` = 0 | « Aucun article du fil n'est venu des recommandations en 24 h »: the fallback feed served everything, so the recommendation service is not answering. Only 0 % is flagged, no arbitrary threshold |
+   | `mail.failedLast7Days` > 0 | « 1 mail abandonné en 7 jours » |
+
+2. **Period**: « 7 derniers jours » (default) or « 30 derniers jours », two `aria-pressed` pills, the current one ink. It picks `last7Days` or `last30Days` for every period figure below.
+3. **Lecture**, three large figures: articles viewed, opened (with « 4 % des articles vus ») and read completely (with « 44 % des articles ouverts »). The API sends counts only; the page computes the rates, « – » when the base is 0.
+4. **The reading curve** (`ReadingChart`): `daily`, opened and read per day over the last 30 days, whatever the period. Two 2px lines on one axis, « Ouverts » in ink and « Lus en entier » in the secondary text grey, named by a legend with line keys and their 30-day totals; a round top (1, 2 or 5 × 10ⁿ, at least 4), three hairline gridlines, dates at both ends and the middle (« Aujourd'hui » last). Hovering, touching or focusing it (then ← → Home End) moves a crosshair and shows the day with both values; « Afficher en tableau » shows the same figures as a table, today first. The width is measured with a `ResizeObserver`; `daily[].date` is a calendar day, read as UTC midnight so no time zone shifts it.
+5. **Lecteurs** (registered, « dont N non vérifiés », new and active in the period) and **Réactions** (liked, saved, shared, « Pas intéressé »), as hairline rows: beside the reading on wide screens, below it under 1024px.
+6. **Health in detail**, three blocks of rows: Ingestion (active sources, failing, without topics, last read, articles added in 24 h), Recommandations (articles shown in 24 h, share recommended in 24 h and in 7 days), Mails (waiting, with the oldest one's age, and given up in 7 days). Problem values are red.
+
+Counts use `formatCount`, whose thousands separator is a full non-breaking space: `Intl` gives the narrow one (U+202F), which Schibsted Grotesk draws almost without width. Timestamps the API has not (never read, no mail waiting) are absent from the JSON, not `null`.
 
 ## Sources (`/admin/sources`)
 
@@ -21,6 +42,8 @@ The state shows « Active » with a filled ink dot or « Inactive » with a ring
 | `lastError` | « Lecture en échec : <message> », in red, translated by `feedReadMessage` like the feed check below (plus `Ingestion failed` → « La lecture a échoué. ») |
 | `lastFetchedAt` | « Lue il y a 5 min », « Lue hier »… (`formatRelativeDate`) |
 | neither | « Jamais lue » |
+
+A last line says what the source brought in the last 7 days (`articleStats`): « 38 articles en 7 j, dont 3 courts et 1 sans page lisible » (short = under 150 words on its page: videos, live pages, briefs; « sans page lisible » = counted on its feed summary only), or « Aucun article en 7 j, dernier le 19 nov. », or « Aucun article ».
 
 The API omits both fields when they are empty, and the types mark `topics` as optional: the screen reads `topics ?? []`.
 
@@ -71,6 +94,8 @@ The translations live in `feedProblem.ts`; keep them in sync with the API's docu
 
 | Hook | Query key / endpoint |
 | --- | --- |
+| `useAdminStats()` | `['admin', 'stats']`, `GET /v1/admin/stats` |
+| `useAdminStatus()` | `['admin', 'status']`, `GET /v1/admin/status` |
 | `useSources()` | `['admin', 'sources']`, `GET /v1/admin/sources` |
 | `useCreateSource()` | `POST /v1/admin/sources`; inserts the result in the cache, sorted by name |
 | `useSetSourceActive()` | `PATCH /v1/admin/sources/{id}` with `{ active }`; replaces the source in the cache |
@@ -82,4 +107,4 @@ The translations live in `feedProblem.ts`; keep them in sync with the API's docu
 
 ## Tests
 
-`features/admin/admin.test.tsx` (guard, navigation, `/admin` redirect, 403), `sources.test.tsx` (list with topics and last read, source without topics never read, empty state, retry, deactivate, header button focus, add after the feed check with ordered topics, validation, unknown topic (400), 422 and 409, topics changed in a new order, at least one and at most three topics, link when no topic exists, delete, 409 on delete offering deactivation), `adminTopics.test.tsx` (counts, empty state, retry, create and refresh reader topics, 409, letter-or-digit rule, rename, Escape, conflict on rename), `feedProblem.test.ts` (feed check and last read messages).
+`features/admin/admin.test.tsx` (guard, navigation, dashboard at `/admin`, 403), `dashboard.test.tsx` (7-day figures and rates, 30-day switch, problems first with the link to the sources, retry, curve read with the arrow keys, table view), `sources.test.tsx` (list with topics, last read and articles of the last 7 days, quiet source and pageless articles, source without topics never read, empty state, retry, deactivate, header button focus, add after the feed check with ordered topics, validation, unknown topic (400), 422 and 409, topics changed in a new order, at least one and at most three topics, link when no topic exists, delete, 409 on delete offering deactivation), `adminTopics.test.tsx` (counts, empty state, retry, create and refresh reader topics, 409, letter-or-digit rule, rename, Escape, conflict on rename), `feedProblem.test.ts` (feed check and last read messages).

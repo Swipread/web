@@ -1,6 +1,7 @@
-import { Navigate, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { AdminLayout } from '../features/admin/AdminLayout'
 import { AdminTopicsPage } from '../features/admin/AdminTopicsPage'
+import { DashboardPage } from '../features/admin/DashboardPage'
 import { SourcesPage } from '../features/admin/SourcesPage'
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage'
 import { LoginPage } from '../features/auth/LoginPage'
@@ -42,10 +43,10 @@ export const routes: RouteObject[] = [
                 path: 'admin',
                 element: <RequireAdmin />,
                 children: [
-                  { index: true, element: <Navigate to="sources" replace /> },
                   {
                     element: <AdminLayout />,
                     children: [
+                      { index: true, element: <DashboardPage /> },
                       { path: 'sources', element: <SourcesPage /> },
                       { path: 'themes', element: <AdminTopicsPage /> },
                     ],

@@ -29,7 +29,7 @@ Developer documentation for the web frontend. Start with [Getting started](getti
 | [Saved articles](features/saved.md) | `/sauvegardes` |
 | [Reading history](features/history.md) | `/historique` |
 | [Profile](features/profile.md) | `/profil` |
-| [Administration](features/admin.md) | `/admin/sources`, `/admin/themes` |
+| [Administration](features/admin.md) | `/admin` (dashboard), `/admin/sources`, `/admin/themes` |
 
 ## Reference
 

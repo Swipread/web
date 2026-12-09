@@ -111,6 +111,12 @@ export const sources: Schema<'SourceResponse'>[] = [
       { id: 2, slug: 'science', label: 'Science' },
     ],
     lastFetchedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+    articleStats: {
+      last7Days: 38,
+      shortLast7Days: 3,
+      summaryOnlyLast7Days: 0,
+      lastIngestedAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+    },
   },
   {
     id: 2,
@@ -122,6 +128,7 @@ export const sources: Schema<'SourceResponse'>[] = [
     topics: [{ id: 3, slug: 'culture', label: 'Culture' }],
     lastFetchedAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
     lastError: 'Feed answered HTTP 404',
+    articleStats: { last7Days: 0, shortLast7Days: 0, summaryOnlyLast7Days: 0 },
   },
 ]
 
@@ -130,3 +137,31 @@ export const adminTopics: Schema<'AdminTopicResponse'>[] = [
   { id: 2, slug: 'science', label: 'Science', articleCount: 956, readerCount: 248 },
   { id: 1, slug: 'technologie', label: 'Technologie', articleCount: 1284, readerCount: 312 },
 ]
+
+const DAY = 86_400_000
+
+export const adminStats: Schema<'AdminStatsResponse'> = {
+  generatedAt: new Date().toISOString(),
+  readers: { total: 1284, unverified: 37, admins: 2 },
+  last7Days: { newReaders: 46, activeReaders: 412, viewed: 9830, opened: 361, read: 158, liked: 214, saved: 97, shared: 31, hidden: 188 },
+  last30Days: { newReaders: 171, activeReaders: 903, viewed: 38420, opened: 1312, read: 562, liked: 802, saved: 344, shared: 118, hidden: 701 },
+  daily: Array.from({ length: 30 }, (_, index) => ({
+    date: new Date(Date.UTC(2026, 11, 9) - (29 - index) * DAY).toISOString().slice(0, 10),
+    opened: 20 + index,
+    read: 10 + index,
+  })),
+}
+
+export const adminStatus: Schema<'AdminStatusResponse'> = {
+  generatedAt: new Date().toISOString(),
+  ingestion: {
+    activeSources: 12,
+    failingSources: 0,
+    sourcesWithoutTopics: 0,
+    lastReadAt: new Date(Date.now() - 14 * 60_000).toISOString(),
+    articlesLast24Hours: 143,
+  },
+  feedLast24Hours: { shown: 1520, fromRecommendations: 1371 },
+  feedLast7Days: { shown: 9830, fromRecommendations: 9012 },
+  mail: { pending: 0, failedLast7Days: 0 },
+}
