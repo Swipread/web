@@ -5,6 +5,7 @@ import { ReadingTime } from '../../ui/ReadingTime'
 import { reasonLabel } from './reasonLabel'
 import type { FeedCard } from './useFeed'
 import styles from './ArticleCard.module.css'
+import { publisherName } from './publisherName'
 
 type Props = {
   card: FeedCard
@@ -83,7 +84,7 @@ export function ArticleCard({
         {actions}
         {card.url && (
           <a href={card.url} target="_blank" rel="noopener noreferrer" className={styles.read} onClick={onOpen}>
-            {card.sourceName ? `Lire l'article chez ${card.sourceName}` : "Lire l'article"}{' '}
+            {card.sourceName ? `Lire l'article chez ${publisherName(card.sourceName)}` : "Lire l'article"}{' '}
             <span className="visually-hidden">(nouvel onglet)</span>
           </a>
         )}
