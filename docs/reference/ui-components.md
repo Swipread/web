@@ -132,7 +132,7 @@ One article in a list (saved, history): 16:9 thumbnail, meta, title, then the ca
 
 ## Toasts
 
-`ToastProvider` (in `main.tsx` and the test render helpers) renders one polite live region. `useToast().show(message)` displays a short confirmation for four seconds; `show(message, { action: { label, onClick } })` adds one action button (44px high) and stays five seconds (`ACTION_TOAST_DURATION_MS`), the action closing it. A new message replaces the current one. The region is as wide as its message, up to the screen width minus the page margins. It appears at the top, under the top bar: the bottom of the screen holds the tab bar and, on the feed, the actions.
+`ToastProvider` (in `main.tsx` and the test render helpers) renders one polite live region. `useToast().show(message)` displays a short confirmation for four seconds; `show(message, { action: { label, onClick } })` adds one action button (44px high) and stays five seconds (`ACTION_TOAST_DURATION_MS`), the action closing it. A new message replaces the current one. The region is as wide as its message, up to the screen width minus the page margins. It appears at the top, under the top bar (and under the notice banner when one is shown, `--notice-height`): the bottom of the screen holds the tab bar and, on the feed, the actions.
 
 ## Icons
 
