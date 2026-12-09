@@ -92,9 +92,12 @@ export function formatReadAt(iso: string | undefined, now = Date.now()) {
 
 const count = new Intl.NumberFormat('fr')
 
-/** "1 284" with the French thousands separator. */
+/**
+ * "1 284" with the French thousands separator, as a full non-breaking space: Intl gives the narrow one (U+202F), which
+ * Schibsted Grotesk draws almost without width ("1284").
+ */
 export function formatCount(value: number | undefined) {
-  return count.format(value ?? 0)
+  return count.format(value ?? 0).replace(/\u202f/g, '\u00a0')
 }
 
 const monthYear = new Intl.DateTimeFormat('fr', { month: 'long', year: 'numeric' })
