@@ -178,7 +178,7 @@ Known limitations:
 | | |
 | --- | --- |
 | **Guides** | [Getting started](docs/getting-started.md) · [Architecture](docs/architecture.md) · [Backend integration](docs/backend-integration.md) · [Flows](docs/flows.md) · [Testing](docs/testing.md) · [Contributing](docs/contributing.md) · [Deployment](docs/deployment.md) · [Decision records](docs/decisions.md) · [FAQ](docs/faq.md) · [Glossary](docs/glossary.md) |
-| **Features** | [Authentication](docs/features/auth.md) · [Onboarding](docs/features/onboarding.md) · [Feed](docs/features/feed.md) · [Tracking](docs/features/tracking.md) · [Sharing](docs/features/sharing.md) · [Saved](docs/features/saved.md) · [History](docs/features/history.md) · [Profile](docs/features/profile.md) · [Administration](docs/features/admin.md) |
+| **Features** | [Landing page](docs/features/landing.md) · [Authentication](docs/features/auth.md) · [Onboarding](docs/features/onboarding.md) · [Feed](docs/features/feed.md) · [Tracking](docs/features/tracking.md) · [Sharing](docs/features/sharing.md) · [Saved](docs/features/saved.md) · [History](docs/features/history.md) · [Profile](docs/features/profile.md) · [Administration](docs/features/admin.md) |
 | **Reference** | [UI components](docs/reference/ui-components.md) · [Hooks and cache](docs/reference/hooks-and-cache.md) · [Design tokens](docs/reference/design-tokens.md) · [Messages](docs/reference/messages.md) · [Endpoints](docs/reference/endpoints.md) |
 
 Start from the [documentation index](docs/README.md).

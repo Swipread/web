@@ -1,0 +1,39 @@
+/* A window onto the feed: the same field, cards and snap, at the size the page gives it. */
+.frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  color: var(--ambient-ink);
+  /* The card's own insets, for a frame without top bar or tab bar. */
+  --feed-topbar-height: var(--space-2);
+  --feed-bottom-inset: var(--space-2);
+}
+
+.scroller {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  container-type: size;
+  overflow-y: auto;
+  /* Past the last article, the wheel goes on scrolling the page. */
+  overscroll-behavior-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  height: 100cqh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.scroller:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-lg);
+}

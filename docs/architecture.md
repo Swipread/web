@@ -44,8 +44,9 @@ Routes use React Router in data mode (`createBrowserRouter`). Paths are in Frenc
 | `/connexion`, `/inscription` | Login, sign-up | `RedirectIfAuthenticated` |
 | `/verifier-email` | Email confirmation (link sent by mail) | none: with or without a session |
 | `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe` | Forgotten password: ask for a link, choose a new password (link sent by mail) | none: with or without a session |
+| `/mentions-legales` | Legal notice ([Landing page](features/landing.md)) | none: with or without a session |
 | `/centres-interet` | Topic picker | `RequireAuth` |
-| `/` | Landing page for a visitor (`features/landing/LandingPage.tsx`), feed (« Pour vous ») for a signed-in reader | `RequireAuth` (which renders the landing page here instead of redirecting), `RequireOnboarding` |
+| `/` | Landing page for a visitor ([Landing page](features/landing.md)), feed (« Pour vous ») for a signed-in reader | `RequireAuth` (which renders the landing page here instead of redirecting), `RequireOnboarding` |
 | `/sauvegardes`, `/historique`, `/profil` | Saved, history, profile | `RequireAuth`, `RequireOnboarding` |
 | `/admin`, `/admin/sources`, `/admin/themes`, `/admin/lecteurs` | Administration: dashboard, sources, topics, accounts | … and `RequireAdmin` |
 

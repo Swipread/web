@@ -10,6 +10,7 @@ import { RegisterPage } from '../features/auth/RegisterPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage'
 import { FeedPage } from '../features/feed/FeedPage'
+import { LegalPage } from '../features/landing/LegalPage'
 import { HistoryPage } from '../features/history/HistoryPage'
 import { TopicsPage } from '../features/onboarding/TopicsPage'
 import { ProfilePage } from '../features/profile/ProfilePage'
@@ -65,5 +66,6 @@ export const routes: RouteObject[] = [
   { path: '/verifier-email', element: <VerifyEmailPage /> },
   { path: '/mot-de-passe-oublie', element: <ForgotPasswordPage /> },
   { path: '/reinitialiser-mot-de-passe', element: <ResetPasswordPage /> },
+  { path: '/mentions-legales', element: <LegalPage /> },
   { path: '*', element: <NotFoundPage /> },
 ]

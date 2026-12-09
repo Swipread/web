@@ -1,0 +1,79 @@
+.page {
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  color: inherit;
+  font-weight: var(--font-weight-heavy);
+  text-decoration: none;
+}
+
+.main {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5) var(--space-8);
+  line-height: var(--line-height-base);
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: -0.03em;
+  line-height: var(--line-height-tight);
+}
+
+.main h2 {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.main section p,
+.main li {
+  color: var(--color-text-secondary);
+}
+
+.main section p + p {
+  margin-top: var(--space-2);
+}
+
+.main ul {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-left: var(--space-5);
+}
+
+.main a {
+  color: var(--color-text);
+  text-underline-offset: 0.2em;
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.brand:focus-visible,
+.main a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

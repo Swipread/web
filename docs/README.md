@@ -21,6 +21,7 @@ Developer documentation for the web frontend. Start with [Getting started](getti
 
 | Feature | Screens |
 | --- | --- |
+| [Landing page](features/landing.md) | `/` for a visitor |
 | [Authentication](features/auth.md) | `/connexion`, `/inscription`, email confirmation (`/verifier-email`, banner), forgotten password (`/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`), session and logout |
 | [Onboarding](features/onboarding.md) | `/centres-interet` |
 | [Feed](features/feed.md) | `/` (« Pour vous ») |

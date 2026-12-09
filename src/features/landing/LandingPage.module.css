@@ -1,15 +1,23 @@
-/* Skeleton: the composition is chosen at the next step. */
+/*
+ * Landing page, composition A (the user's choice, 2026-12-09): a centred hero, the live feed as a wide band, then one
+ * idea per section on alternating grounds (words on one side, a piece of the app on the other), questions, a last call.
+ */
 .page {
-  min-height: 100dvh;
   background: var(--color-bg);
   color: var(--color-text);
 }
 
 .bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .brand {
@@ -23,34 +31,367 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--color-text);
+  color: inherit;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  text-underline-offset: 0.2em;
 }
 
-.main {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-6);
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-5);
-}
-
-.title {
-  font-size: var(--font-size-2xl);
+/* Type */
+.display {
+  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
   font-weight: var(--font-weight-heavy);
-  line-height: var(--line-height-tight);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.headline {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: var(--font-weight-heavy);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 38rem;
+  margin-top: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: clamp(var(--font-size-md), 1.6vw, var(--font-size-lg));
+  line-height: var(--line-height-base);
+  text-wrap: pretty;
+}
+
+/* Calls to action */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
 }
 
 .cta {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-5);
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-6);
   border-radius: var(--radius-pill);
   background: var(--color-ink);
   color: var(--color-on-ink);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
+  transition: opacity var(--duration-fast) ease;
+}
+
+@media (hover: hover) {
+  .cta:hover {
+    opacity: 0.85;
+  }
+}
+
+.already {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.already a {
+  display: inline-block;
+  padding: calc(var(--space-3) + 1px) 0;
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  text-underline-offset: 0.2em;
+}
+
+.cta:focus-visible,
+.signIn:focus-visible,
+.already a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* Hero and the live feed */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5) var(--space-7);
+  text-align: center;
+}
+
+.hero .lead {
+  margin-inline: auto;
+}
+
+.band {
+  width: min(100% - 2 * var(--space-5), 72rem);
+  height: min(80dvh, 44rem);
+  margin: 0 auto calc(2 * var(--space-8));
+}
+
+/* One idea per section */
+.feature {
+  padding: calc(1.5 * var(--space-8)) var(--space-5);
+}
+
+.subtle {
+  background: var(--color-bg-subtle);
+}
+
+.featureInner {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .featureInner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  /* Alternate sides, so the page reads left, right, left. */
+  .flip .featureText {
+    order: 2;
+  }
+}
+
+.points {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 38rem;
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+.points strong {
+  color: var(--color-text);
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 38rem;
+  margin-top: var(--space-5);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+}
+
+.visual {
+  min-width: 0;
+}
+
+.picker {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+
+.single {
+  height: min(70dvh, 34rem);
+}
+
+/* The profile's deletion block, as it appears there */
+.deletion {
+  margin: 0;
+}
+
+.deletionPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  pointer-events: none;
+}
+
+.deletionTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.deletionHint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+}
+
+.caption {
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* Questions */
+.faq {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: calc(1.5 * var(--space-8)) var(--space-5) 0;
+}
+
+.faqTitle {
+  margin-bottom: var(--space-5);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heavy);
+  letter-spacing: var(--letter-spacing-title);
+  text-align: center;
+}
+
+.questions {
+  border-top: 1px solid var(--color-border);
+}
+
+.question {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+  padding: var(--space-3) 0;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a cross when open. */
+.question summary::after {
+  content: '+';
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  transition: transform var(--duration-fast) ease;
+}
+
+.question[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.question summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.question p {
+  max-width: 40rem;
+  padding-bottom: var(--space-5);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+/* Last call */
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: calc(1.5 * var(--space-8)) var(--space-5) calc(2 * var(--space-8));
+  text-align: center;
+}
+
+/* Phones: a thinner frame round the picker, so its tiles keep two columns. */
+@media (max-width: 600px) {
+  .picker {
+    padding: var(--space-3);
+  }
+}
+
+/* Footer */
+.footer {
+  padding: var(--space-7) var(--space-5) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-6);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.footerBrand {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.footerBrand .brand {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .footerLinks a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.footerLinks a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.copyright {
+  max-width: 72rem;
+  margin: var(--space-6) auto 0;
+}
+
+/* The bar's height, so « Questions fréquentes » lands below it. */
+.faq {
+  scroll-margin-top: var(--feed-topbar-height);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) {
+    scroll-behavior: smooth;
+  }
 }

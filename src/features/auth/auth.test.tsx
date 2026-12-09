@@ -110,8 +110,8 @@ describe('registration', () => {
 describe('guards', () => {
   it('shows the landing page to a visitor on the home page', async () => {
     const { router } = renderRoutes(routes, { path: '/' })
-    expect(await screen.findByRole('link', { name: 'Créer un compte' })).toHaveAttribute('href', '/inscription')
-    expect(screen.getByRole('link', { name: 'Se connecter' })).toHaveAttribute('href', '/connexion')
+    expect((await screen.findAllByRole('link', { name: 'Créer un compte' }))[0]).toHaveAttribute('href', '/inscription')
+    expect(screen.getAllByRole('link', { name: 'Se connecter' })[0]).toHaveAttribute('href', '/connexion')
     expect(router.state.location.pathname).toBe('/')
   })
 

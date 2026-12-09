@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { formatReadingTime, formatRelativeDate } from '../../lib/format'
 import { frenchSpacing } from '../../lib/typography'
 import { ReadingTime } from '../../ui/ReadingTime'
@@ -19,7 +19,8 @@ type Props = {
   /** The reactions row, placed between the text and the reading link. */
   actions: ReactNode
   onImageError: () => void
-  onOpen?: () => void
+  /** Called when the reader opens the article; the landing page's demo cancels the click (its articles are invented). */
+  onOpen?: (event: MouseEvent<HTMLAnchorElement>) => void
 }
 
 /** Past this many characters a title keeps the regular size even without a photo, so it never pushes the actions off the card. */
