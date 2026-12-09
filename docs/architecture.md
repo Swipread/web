@@ -45,11 +45,11 @@ Routes use React Router in data mode (`createBrowserRouter`). Paths are in Frenc
 | `/verifier-email` | Email confirmation (link sent by mail) | none: with or without a session |
 | `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe` | Forgotten password: ask for a link, choose a new password (link sent by mail) | none: with or without a session |
 | `/centres-interet` | Topic picker | `RequireAuth` |
-| `/` | Feed (« Pour vous ») | `RequireAuth`, `RequireOnboarding` |
+| `/` | Landing page for a visitor (`features/landing/LandingPage.tsx`), feed (« Pour vous ») for a signed-in reader | `RequireAuth` (which renders the landing page here instead of redirecting), `RequireOnboarding` |
 | `/sauvegardes`, `/historique`, `/profil` | Saved, history, profile | `RequireAuth`, `RequireOnboarding` |
 | `/admin`, `/admin/sources`, `/admin/themes`, `/admin/lecteurs` | Administration: dashboard, sources, topics, accounts | … and `RequireAdmin` |
 
-- `RequireAuth` redirects to `/connexion?redirect=…` when there is no session; the login page sends the reader back afterwards.
+- `RequireAuth` redirects to `/connexion?redirect=…` when there is no session, except on `/`, where it renders the landing page; the login page sends the reader back afterwards. The name on the login and sign-up pages links back to `/`.
 - `RequireOnboarding` loads the profile (`GET /v1/me`) and sends readers without topics to the picker. Admins without topics may still open `/admin/…`: on a fresh install no topic exists yet, and the administration is where they are created.
 - `RequireAdmin` reads `role` from the profile. It only hides screens: the API enforces the role on `/v1/admin/**`.
 - Any authenticated request that ends in 401 (after a failed token renewal) clears the session and goes to the login page, remembering the current page.

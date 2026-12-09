@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { BrandSymbol } from '../../ui/BrandSymbol'
 import { topicFieldClass } from '../../ui/topicField'
 import styles from './AuthLayout.module.css'
@@ -21,10 +22,11 @@ export function AuthLayout({ title, subtitle, children }: Props) {
           {lights}
         </div>
         <div className={styles.presentationInner}>
-          <p className={styles.brand}>
+          {/* Back to the landing page, where a visitor came from. */}
+          <Link to="/" className={styles.brand} aria-label="Swipread, accueil">
             <BrandSymbol size={56} light={<span className={styles.symbolLights}>{lights}</span>} />
             Swipread
-          </p>
+          </Link>
           <p className={styles.tagline}>Des articles qui vous ressemblent, un défilement à la fois.</p>
         </div>
       </header>

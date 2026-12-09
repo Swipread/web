@@ -82,11 +82,21 @@
 .brand {
   display: flex;
   align-items: center;
+  align-self: flex-start;
   gap: var(--space-3);
+  /* A link home that keeps the look of the name. */
+  color: inherit;
   font-size: clamp(var(--font-size-xl), 4vw, var(--font-size-2xl));
   font-weight: var(--font-weight-heavy);
   letter-spacing: -0.03em;
   line-height: 1;
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .tagline {

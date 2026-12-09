@@ -2,13 +2,18 @@ import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router'
 import { getErrorMessage } from '../api/problem'
 import { useMe, useSession } from '../features/auth/useAuth'
 import { getRedirectTarget } from '../features/auth/redirect'
+import { LandingPage } from '../features/landing/LandingPage'
 import { ErrorState } from '../ui/ErrorState'
 import { LoadingState } from '../ui/LoadingState'
 
-/** Pages that need a session: otherwise go to login, remembering the target. */
+/**
+ * Pages that need a session: otherwise go to login, remembering the target. The home page is the exception: a visitor
+ * sees the landing page there, a signed-in reader their feed, on the same address.
+ */
 export function RequireAuth() {
   const current = useSession()
   const location = useLocation()
+  if (!current && location.pathname === '/') return <LandingPage />
   if (!current) {
     const redirect = encodeURIComponent(location.pathname + location.search)
     return <Navigate to={`/connexion?redirect=${redirect}`} replace />
