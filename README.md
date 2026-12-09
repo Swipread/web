@@ -47,21 +47,21 @@ The web app never ranks articles itself. It shows the pages the API serves from 
 | --- | --- | --- |
 | ![The « Pour vous » feed](docs/images/feed.png) | ![The feed in dark mode](docs/images/feed-dark.png) | ![The feed on a phone](docs/images/feed-mobile.png) |
 
-| Saved articles | Administration |
-| --- | --- |
-| ![Saved articles](docs/images/saved.png) | ![Managing article sources](docs/images/admin-sources.png) |
+| Saved articles | Administration dashboard | Article sources |
+| --- | --- | --- |
+| ![Saved articles](docs/images/saved.png) | ![The administration dashboard](docs/images/admin-dashboard.png) | ![Managing article sources](docs/images/admin-sources.png) |
 
-*Articles, sources and photos in these screenshots are fictional demo data (photos from [Lorem Picsum](https://picsum.photos)).*
+*Articles, sources, accounts, figures and photos in these screenshots are fictional demo data (photos from [Lorem Picsum](https://picsum.photos)).*
 
 ## Features
 
 | For readers | For administrators | Under the hood |
 | --- | --- | --- |
-| Sign up, pick at least three topics | Add RSS/Atom sources with one to three ordered topics (the API checks the feed first) | Typed API client generated from OpenAPI |
-| Full-screen feed: scroll, swipe or ↑/↓; each card lit by its article's image and saying why it is recommended | Activate, deactivate, retopic or delete sources; see each feed's last read | Batched event tracking with a `keepalive` final flush |
-| Like, save, share, « not interested » | Create and rename topics, with article and reader counts | 15-minute access token renewed silently, across tabs |
-| Saved list and reading history, with save and share from both | Admin-only routes and navigation | Light and dark themes, reduced motion, keyboard and screen reader support |
-| Edit name and topics, delete the account | | Every screen handles loading, errors with retry, and empty states |
+| Sign up, pick at least three topics | Dashboard: what needs attention first, reading figures and rates over 7 or 30 days, a 30-day curve, pipeline health | Typed API client generated from OpenAPI |
+| Full-screen feed: scroll, swipe or ↑/↓; each card lit by its article's image and saying why it is recommended | Add RSS/Atom sources with one to three ordered topics (the API checks the feed first) | Batched event tracking with a `keepalive` final flush |
+| Like, save, share, « not interested » | Activate, deactivate, retopic or delete sources; see each feed's last read and its articles of the week | 15-minute access token renewed silently, across tabs |
+| Saved list and reading history, with save and share from both | Create and rename topics, with article and reader counts | Light and dark themes, reduced motion, keyboard and screen reader support |
+| Edit name and topics, delete the account | Search accounts, promote, demote or delete them | Every screen handles loading, errors with retry, and empty states |
 
 ## How it works
 
@@ -163,9 +163,9 @@ Current versions of Chrome, Edge, Firefox and Safari, on desktop and mobile. The
 
 ## Project status
 
-The reader and admin user stories are implemented and verified against the API: onboarding, feed, reactions, sharing, saved list, history, profile and account deletion, source and topic administration, token renewal.
+The reader and admin user stories are implemented and verified against the API: onboarding, feed, reactions, sharing, saved list, history, profile and account deletion, administration dashboard, source, topic and account administration, token renewal.
 
-Version 1.3.0 is in production (the « Ambiance » redesign). Every push and pull request runs CI on GitHub Actions; a version tag on `main` builds the Docker image and deploys it, then creates the GitHub release. → [Deployment](docs/deployment.md#releasing)
+Version 1.4.0 is in production (the administration: dashboard, accounts, and the sources and topics in the « Ambiance » style). Every push and pull request runs CI on GitHub Actions; a version tag on `main` builds the Docker image and deploys it, then creates the GitHub release. → [Deployment](docs/deployment.md#releasing)
 
 Known limitations:
 
