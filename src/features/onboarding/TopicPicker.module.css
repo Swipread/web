@@ -87,6 +87,9 @@
   width: 0.875rem;
   height: 0.875rem;
   border-radius: 50%;
+  /* A ring in the topic's colours, hollow like an unticked box: a filled dot read as already chosen. */
+  -webkit-mask: radial-gradient(circle, transparent calc(50% - 1.75px), #000 calc(50% - 1.25px));
+  mask: radial-gradient(circle, transparent calc(50% - 1.75px), #000 calc(50% - 1.25px));
 }
 
 .label {
@@ -110,6 +113,9 @@
 }
 
 .neutral .swatch {
+  -webkit-mask: none;
+  mask: none;
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--color-text-secondary);
 }
+

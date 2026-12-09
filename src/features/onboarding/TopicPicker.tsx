@@ -11,7 +11,7 @@ type Props = {
 
 /**
  * The topics as tiles. A chosen tile lights up with its topic's gradient, the colours the feed uses for that topic's
- * articles without an image; an unchosen one shows them as a small swatch. A topic without colours of its own is
+ * articles without an image; an unchosen one shows them as a hollow ring, so it reads as « not ticked » yet. A topic without colours of its own is
  * chosen in ink instead, as every other selection in the app, since the neutral gradient would not read as lit.
  */
 export function TopicPicker({ topics, selectedIds, onToggle }: Props) {

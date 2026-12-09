@@ -7,7 +7,7 @@ A new reader chooses at least three topics before seeing the feed. The same pick
 `/centres-interet` → `TopicsPage`, behind `RequireAuth` only (not `RequireOnboarding`, which redirects here).
 
 - The app's top bar (symbol and name), the title « Qu'est-ce qui vous intéresse ? » and the rule « Choisissez au moins 3 thèmes : votre fil commence par eux, puis apprend de vos lectures… », in one centred 48rem column.
-- `TopicPicker`: a grid of tiles, one toggle button (`aria-pressed`) per topic, in the order returned by the API. An unchosen tile shows the topic's colours as a small swatch; a chosen one lights up with the topic's gradient (`src/ui/topicField.ts`, the colours the feed uses for that topic's articles without an image, neutral for topics without their own) under `--tile-veil`, with white text and a check mark. The veil keeps white text at 4.95:1 or more on every topic (Économie's yellow is the worst case). Long names hyphenate (French).
+- `TopicPicker`: a grid of tiles, one toggle button (`aria-pressed`) per topic, in the order returned by the API. An unchosen tile shows the topic's colours as a small hollow ring (a CSS mask over the gradient; a grey ring for topics without colours), since a filled dot read as already ticked; a chosen one lights up with the topic's gradient (`src/ui/topicField.ts`, the colours the feed uses for that topic's articles without an image, neutral for topics without their own) under `--tile-veil`, with white text and a check mark. The veil keeps white text at 4.95:1 or more on every topic (Économie's yellow is the worst case). Long names hyphenate (French).
 - A footer pinned at the bottom: the live counter (`aria-live="polite"`) from `selectionLabel` (« 2 thèmes sélectionnés · encore 1 à choisir ») and « Continuer vers mon fil », disabled below three topics.
 - States: loading, error with « Réessayer », and an empty state if the API has no topics yet. For an admin, that empty state links to « Créer les thèmes » (`/admin/themes`), which `RequireOnboarding` lets admins reach without topics: otherwise the first admin of a fresh install could never create the topics they must pick.
 
@@ -29,4 +29,4 @@ The API empties the reader's stock of prepared articles when topics change, and 
 
 ## Tests
 
-`features/onboarding/onboarding.test.tsx` (three-topic minimum, save and redirect to the feed, save error, retry on load error, no topic available, an admin led to the topics administration on a fresh install, readers kept out of it), `selectionLabel.test.ts`, and the topics section of `features/profile/profile.test.tsx`.
+`features/onboarding/onboarding.test.tsx` (three-topic minimum, save and redirect to the feed, save error, retry on load error, no topic available, an admin led to the topics administration on a fresh install, readers kept out of it), `selectionLabel.test.ts`, `ui/topicField.test.ts` (French slug aliases), and the topics section of `features/profile/profile.test.tsx`.
