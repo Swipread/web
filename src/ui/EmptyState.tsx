@@ -12,7 +12,7 @@ export function EmptyState({ title, description, action }: Props) {
     <div className={styles.state}>
       <p className={styles.title}>{title}</p>
       {description && <p className={styles.description}>{description}</p>}
-      {action}
+      {action && <div className={styles.action}>{action}</div>}
     </div>
   )
 }

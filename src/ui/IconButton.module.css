@@ -51,6 +51,17 @@
   color: var(--color-on-ink);
 }
 
+/* The 40px circle of a list row still answers a 44px finger. */
+.sm {
+  position: relative;
+}
+
+.sm::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
 .caption {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);

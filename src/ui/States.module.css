@@ -20,3 +20,10 @@
   max-width: 32rem;
   font-size: var(--font-size-sm);
 }
+
+/* A link as the next step: the same underlined words, on a row a finger can hit (44px). */
+.action a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}

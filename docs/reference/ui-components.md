@@ -30,7 +30,7 @@ Round icon button, used for the feed actions and row actions.
 | `label` | `string` | required | Accessible name. Rendered under the icon when `showLabel`, otherwise used as `aria-label` |
 | `showLabel` | `boolean` | `false` | |
 | `pressed` | `boolean` | | Sets `aria-pressed`: use it for toggles |
-| `size` | `'md' \| 'sm'` | `'md'` | `sm`: a 40px circle, for list rows |
+| `size` | `'md' \| 'sm'` | `'md'` | `sm`: a 40px circle, for list rows; its hit area stays 44px (`::after`) |
 | `variant` | `'default' \| 'ambient'` | `'default'` | `ambient`: larger translucent circle for the feed's ambient field (`--ambient-*`); pressed turns to ink |
 
 ## BrandSymbol
@@ -103,7 +103,7 @@ Under 480 px the buttons stack vertically.
 | --- | --- |
 | `LoadingState` | Centred spinner with an announced label (« Chargement… » by default) |
 | `ErrorState` | « Une erreur est survenue », the message, and « Réessayer » when `onRetry` is given (`retrying` shows a spinner). Rendered with `role="alert"` |
-| `EmptyState` | Title, optional description and action (a link back to the feed, for example) |
+| `EmptyState` | Title, optional description and action (a link back to the feed, for example); a link action sits on a 44px row |
 | `Spinner` | `size` `sm`/`md`; `label` is announced, pass `null` when the parent already conveys the busy state |
 
 Every screen uses the three states: see [Contributing](../contributing.md#conventions).

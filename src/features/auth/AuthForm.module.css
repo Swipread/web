@@ -25,6 +25,8 @@
 }
 
 .switch a {
+  /* The vertical padding widens what a finger can hit (44px), not the line. */
+  padding: calc(var(--space-3) + 1px) 0;
   color: var(--color-text);
   font-weight: var(--font-weight-semibold);
   text-underline-offset: 0.2em;
@@ -46,13 +48,18 @@
 
 .forgot {
   align-self: flex-start;
+  /* 44px for a finger, the extra height given back so the form keeps its rhythm. */
+  padding-block: var(--space-3);
+  margin-block: calc(-1 * var(--space-3));
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   text-underline-offset: 0.2em;
 }
 
-.forgot:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .forgot:hover {
+    color: var(--color-text);
+  }
 }
 
 /* A screen whose only next step is a link: the same solid ink pill as a primary button. */
