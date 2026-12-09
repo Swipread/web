@@ -43,7 +43,7 @@ FeedPage
 | Position memory | The current `articleId` goes to `sessionStorage['swipread.feed.articleId']`; on mount the feed scrolls back to it. Cleared when topics change |
 | Like / save | Optimistic: the event is queued and the cached card patched at once. There is no rollback: events are retried until the API accepts them |
 | Share | See [Sharing](sharing.md); a `share` event is recorded only when something was actually shared |
-| Not interested | `hide` event, the card is removed from the cache, and focus moves to the card that took its place |
+| Not interested | The card leaves at once (`usePendingHides`) and focus moves to the card that took its place; a toast « Article retiré de votre fil » offers « Annuler » for five seconds, which puts the card back in its place and focuses it. The `hide` event and the removal from the cache happen only when the toast has run out (plus 300 ms, so a last-moment « Annuler » still counts), or at once when the tab is hidden, closed or the feed is left: the API has no event to take a hide back |
 | Errors | First load: full-screen error with « Réessayer ». Next pages: the end slide shows the error and retries `fetchNextPage` |
 | Empty | No card at all: « Votre fil est vide pour le moment » with a link to the profile's topics |
 
@@ -53,4 +53,4 @@ The feed is the main source of tracking events (`impression`, `view`, `open`, `r
 
 ## Tests
 
-`features/feed/feed.test.tsx`: card content (source, date, reading time, none for a word count taken from the summary), the long-title mark, the reason chip, a photo that fails to load and context headers, prefetch before the end, arrow keys (and ignoring them while typing), hide with focus on the next card, like and save toggles, reaction state and topic from the API, position memory and restore, retry on error, empty feed, end of feed. `reasonLabel.test.ts` covers every reason, `publisherName.test.ts` the section dropped from the read button. Tracking from the feed is covered by `features/tracking/feedTracking.test.tsx`.
+`features/feed/feed.test.tsx`: card content (source, date, reading time, none for a word count taken from the summary), the long-title mark, the reason chip, a photo that fails to load and context headers, prefetch before the end, arrow keys (and ignoring them while typing), hide with focus on the next card and its toast, « Annuler » putting the card back, like and save toggles, reaction state and topic from the API, position memory and restore, retry on error, empty feed, end of feed. `reasonLabel.test.ts` covers every reason, `publisherName.test.ts` the section dropped from the read button, `usePendingHides.test.ts` the delayed hide (sent when the toast runs out or the feed is left, never after an undo). Tracking from the feed is covered by `features/tracking/feedTracking.test.tsx`.

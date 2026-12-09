@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getErrorMessage } from '../../api/problem'
 import { TopBar } from '../../app/TopBar'
@@ -6,6 +6,7 @@ import { prefersReducedMotion } from '../../lib/media'
 import { EmptyState } from '../../ui/EmptyState'
 import { ErrorState } from '../../ui/ErrorState'
 import { Spinner } from '../../ui/Spinner'
+import { useToast } from '../../ui/toastContext'
 import { useShare } from '../share/useShare'
 import { useFeedTracking } from '../tracking/useFeedTracking'
 import { AmbientField } from './AmbientField'
@@ -17,6 +18,7 @@ import { topicFieldClass } from '../../ui/topicField'
 import { useActiveIndex } from './useActiveIndex'
 import { useFeed, type FeedCard } from './useFeed'
 import { useFeedKeyboard } from './useFeedKeyboard'
+import { usePendingHides } from './usePendingHides'
 import styles from './FeedPage.module.css'
 
 /** Load the next page when this many cards or fewer remain below the current one. */
@@ -24,11 +26,26 @@ const PREFETCH_REMAINING = 3
 
 export function FeedPage() {
   const feed = useFeed()
-  const { items, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const toast = useToast()
+  // A card marked « Pas intéressé » leaves at once; it is dropped from the feed for good when its toast runs out.
+  // The tracking needs the visible cards, which need the pending hides: the commit reaches it through a ref.
+  const commitHide = useRef<(card: FeedCard, index: number) => void>(() => {})
+  const { hiddenIds, hide: hideLater, undo } = usePendingHides((card, index) => commitHide.current(card, index))
+  const items = useMemo(() => feed.items.filter((item) => !hiddenIds.has(item.articleId)), [feed.items, hiddenIds])
   const activeIndex = useActiveIndex(scrollerRef, items.length)
   const currentIndex = activeIndex ?? 0
   const { trackAction, trackOpen } = useFeedTracking(items, activeIndex)
+  const { removeCard } = feed
+  useEffect(() => {
+    commitHide.current = (card, index) => {
+      trackAction('hide', card, index)
+      removeCard(card.articleId)
+    }
+  }, [trackAction, removeCard])
+  // Card to bring back into view once an undone hide has put it back.
+  const focusAfterUndo = useRef<string | null>(null)
   const shareCard = useShare()
   // Target of an in-flight keyboard scroll, so repeated presses keep moving forward.
   const pendingIndex = useRef<number | null>(null)
@@ -105,10 +122,26 @@ export function FeedPage() {
   }
 
   const hide = (card: FeedCard, index: number) => {
-    trackAction('hide', card, index)
     focusAfterHide.current = index
-    feed.removeCard(card.articleId)
+    hideLater(card, index)
+    toast.show('Article retiré de votre fil', {
+      action: {
+        label: 'Annuler',
+        onClick: () => {
+          if (undo(card.articleId)) focusAfterUndo.current = card.articleId
+        },
+      },
+    })
   }
+
+  // An undone hide: back to the card, where it was.
+  useEffect(() => {
+    const articleId = focusAfterUndo.current
+    if (articleId === null) return
+    focusAfterUndo.current = null
+    const index = items.findIndex((item) => item.articleId === articleId)
+    if (index >= 0) scrollToIndex(index)
+  }, [items, scrollToIndex])
 
   const currentCard = items[currentIndex]
   const symbolLight =

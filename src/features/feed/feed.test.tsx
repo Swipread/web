@@ -152,6 +152,22 @@ describe('feed', () => {
 
     expect(screen.queryByRole('article', { name: first.title })).not.toBeInTheDocument()
     expect(screen.getByRole('article', { name: second.title })).toHaveFocus()
+    expect(screen.getByText('Article retiré de votre fil')).toBeInTheDocument()
+  })
+
+  it('puts a hidden card back in its place with « Annuler »', async () => {
+    const [first, second] = [feedItem(), feedItem()]
+    serveFeed([first, second, feedItem()])
+    const { user } = renderRoutes(routes)
+    const card = await screen.findByRole('article', { name: first.title })
+
+    await user.click(within(card).getByRole('button', { name: 'Pas intéressé' }))
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    const back = await screen.findByRole('article', { name: first.title })
+    expect(back).toHaveAttribute('data-index', '0')
+    await waitFor(() => expect(back).toHaveFocus())
+    expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
   })
 
   it('toggles like and save', async () => {

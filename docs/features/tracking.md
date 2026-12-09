@@ -19,7 +19,7 @@ Every reader interaction is reported to the API, which stores it and forwards it
 | `like`, `unlike` | feed | Heart toggled | — |
 | `save`, `unsave` | feed, saved list | Bookmark toggled, « Retirer » | — |
 | `share` | feed, saved list | Shared through the share sheet or copied | `channel`: `native` or `clipboard` |
-| `hide` | feed | « Pas intéressé » | — |
+| `hide` | feed | « Pas intéressé », once its « Annuler » toast has run out (5 s), or at once when the tab is hidden, closed or the feed is left | — |
 
 `scrollDepth` is part of the contract but cannot be measured on a third-party site, so `read` never sends it; the API judges a complete read from `readMs` and the article's length.
 
@@ -64,4 +64,4 @@ Saves, unsaves and opens travel as events, so the saved list and the history cal
 
 ## Tests
 
-`features/tracking/eventQueue.test.ts` (interval, threshold, batching, retry policy, keepalive and finalizers) and `features/tracking/feedTracking.test.tsx` (impressions, dwell time with hidden tabs, open → read, reactions, flush with the token on logout).
+`features/tracking/eventQueue.test.ts` (interval, threshold, batching, retry policy, keepalive and finalizers) and `features/tracking/feedTracking.test.tsx` (impressions, dwell time with hidden tabs, open → read, reactions, a hide sent once the tab is hidden and never after « Annuler », flush with the token on logout).

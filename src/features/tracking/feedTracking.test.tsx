@@ -126,12 +126,31 @@ describe('feed tracking', () => {
     await user.click(within(card).getByRole('button', { name: 'Pas intéressé' }))
     await tracker.flush()
 
-    const types = sent()
-      .filter((e) => e.articleId === items[0].articleId)
-      .map((e) => e.type)
-    expect(types).toEqual(['impression', 'like', 'unlike', 'save', 'unsave', 'hide', 'view'])
-    // The next card takes the hidden one's place.
+    const types = () =>
+      sent()
+        .filter((e) => e.articleId === items[0].articleId)
+        .map((e) => e.type)
+    // The hide waits for its « Annuler » toast; the next card takes the hidden one's place meanwhile.
+    expect(types()).toEqual(['impression', 'like', 'unlike', 'save', 'unsave', 'view'])
     expect(sent().at(-1)).toMatchObject({ type: 'impression', articleId: items[1].articleId })
+
+    // A tab sent to the background may never come back: the pending hide goes at once.
+    setTabVisible(false)
+    await waitFor(() => expect(types()).toContain('hide'))
+  })
+
+  it('sends no hide when « Annuler » puts the card back', async () => {
+    const { user } = await renderFeed()
+    setVisible(slide(0))
+    const card = screen.getByRole('article', { name: items[0].title })
+
+    await user.click(within(card).getByRole('button', { name: 'Pas intéressé' }))
+    await user.click(await screen.findByRole('button', { name: 'Annuler' }))
+    expect(await screen.findByRole('article', { name: items[0].title })).toBeInTheDocument()
+
+    setTabVisible(false)
+    await tracker.flush()
+    expect(sent().filter((e) => e.type === 'hide')).toEqual([])
   })
 
   it('sends pending events with the token on logout', async () => {

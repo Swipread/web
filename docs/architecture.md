@@ -68,7 +68,7 @@ All API calls go through hooks built on TanStack Query, never through `fetch` in
 - **Navigation.** Mouse wheel, touch, and ↑/↓/Page Up/Page Down (`useFeedKeyboard`). Repeated key presses keep moving forward while a smooth scroll is in flight; smooth scrolling is turned off with `prefers-reduced-motion`.
 - **Prefetch.** The next page is requested when three cards or fewer remain below the current one.
 - **Position memory.** The current article id is kept in `sessionStorage`, so the feed reopens on it after reading an article or visiting another page.
-- **Actions.** Like, save, share and « Pas intéressé » update the card in the cache immediately and record an event; « Pas intéressé » removes the card and moves the focus to the next one.
+- **Actions.** Like, save, share and « Pas intéressé » update the card in the cache immediately and record an event; « Pas intéressé » takes the card out at once and moves the focus to the next one, with an « Annuler » toast; its `hide` event is sent only when that toast runs out (see [Feed](features/feed.md)).
 
 ## Design system
 

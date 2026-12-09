@@ -75,6 +75,7 @@ Client-side validation usually catches these first; the mapping is the safety ne
 | Display name saved | Nom enregistré |
 | Topics saved | Centres d'intérêt enregistrés |
 | Article removed from saved | Article retiré des sauvegardés |
+| Article hidden from the feed (« Pas intéressé ») | Article retiré de votre fil, with « Annuler » |
 | Account deleted | Votre compte a été supprimé |
 | Source added | Source « <name> » ajoutée |
 | Source activated / deactivated | Source activée · Source désactivée |
