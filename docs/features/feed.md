@@ -1,6 +1,6 @@
 # Feed (« Pour vous »)
 
-The home screen: recommended articles, one card per screen. Code: `src/features/feed/`.
+The home screen: recommended articles, one card per screen. Code: `src/features/feed/` (page, query, keyboard), `src/ui/article/` (the card, shared with the landing demo).
 
 ## Anatomy
 
@@ -30,7 +30,7 @@ FeedPage
 - `getNextPageParam` stops when a page comes back empty (« Vous êtes à jour »).
 - `staleTime: Infinity` and `gcTime` 30 min: refetching would replace pages already read by new articles.
 - Cards are normalised into `FeedCard` (`articleId`, `liked`, `saved` always set) and deduplicated by `articleId`.
-- `updateCard(articleId, patch)` and `removeCard(articleId)` edit the cached pages; `patchFeedCard` does the same from other features (the saved list uses it when an article is unsaved).
+- `updateCard(articleId, patch)` and `removeCard(articleId)` edit the cached pages; they call `patchFeedCard` and `removeFeedCard` from `src/api/articleCache.ts`, which the saved list and the history also use when an article is saved or unsaved there.
 
 ## Behaviour
 
@@ -53,4 +53,4 @@ The feed is the main source of tracking events (`impression`, `view`, `open`, `r
 
 ## Tests
 
-`features/feed/feed.test.tsx`: card content (source, date, reading time, none for a word count taken from the summary), the long-title mark, the reason chip, a photo that fails to load and context headers, prefetch before the end, arrow keys (and ignoring them while typing), hide with focus on the next card and its toast, « Annuler » putting the card back, like and save toggles, reaction state and topic from the API, position memory and restore, retry on error, empty feed, end of feed. `reasonLabel.test.ts` covers every reason, `publisherName.test.ts` the section dropped from the read button, `usePendingHides.test.ts` the delayed hide (sent when the toast runs out or the feed is left, never after an undo). Tracking from the feed is covered by `features/tracking/feedTracking.test.tsx`.
+`features/feed/feed.test.tsx`: card content (source, date, reading time, none for a word count taken from the summary), the long-title mark, the reason chip, a photo that fails to load and context headers, prefetch before the end, arrow keys (and ignoring them while typing), hide with focus on the next card and its toast, « Annuler » putting the card back, like and save toggles, reaction state and topic from the API, position memory and restore, retry on error, empty feed, end of feed. `ui/article/reasonLabel.test.ts` covers every reason, `ui/article/publisherName.test.ts` the section dropped from the read button, `usePendingHides.test.ts` the delayed hide (sent when the toast runs out or the feed is left, never after an undo). Tracking from the feed is covered by `features/tracking/feedTracking.test.tsx`.

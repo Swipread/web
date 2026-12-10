@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { EmptyState } from '../ui/EmptyState'
+import { EmptyState } from '../ui/feedback/EmptyState'
 
 export function NotFoundPage() {
   return (

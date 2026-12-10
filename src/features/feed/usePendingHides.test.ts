@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { feedItem } from '../../test/fixtures'
-import type { FeedCard } from './useFeed'
+import type { FeedCard } from '../../api/types'
 import { usePendingHides } from './usePendingHides'
 
 const card = { ...feedItem(), articleId: 'a_hidden', liked: false, saved: false } as FeedCard

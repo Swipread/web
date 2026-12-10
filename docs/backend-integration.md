@@ -38,7 +38,7 @@ The API answers errors as RFC 9457 `ProblemDetail` (`application/problem+json`).
 | `fieldErrors` | For validation errors: a French message per field, chosen from `errors[].code` (`NotBlank`, `Size`, `Email`, `Pattern`) |
 | `problem` | The raw `ProblemDetail`, for the few cases that need its `detail` |
 
-Forms map `fieldErrors` onto their fields with React Hook Form's `setError`. Screens show `getErrorMessage(error)` with a « Réessayer » button. A few endpoint-specific details are translated where they are documented, for example the feed check messages of `POST /v1/admin/sources` (`src/features/admin/feedProblem.ts`).
+Forms map `fieldErrors` onto their fields with React Hook Form's `setError`. Screens show `getErrorMessage(error)` with a « Réessayer » button. A few endpoint-specific details are translated where they are documented, for example the feed check messages of `POST /v1/admin/sources` (`src/features/admin/sources/feedProblem.ts`).
 
 ## Authentication
 

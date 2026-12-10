@@ -14,7 +14,7 @@ Releases are version tags on `main`, created by admins: see [Releasing](deployme
 
 - **Language.** User-facing text is in French; code, identifiers, comments, tests and documentation are in English.
 - **Routes** are in French: `/connexion`, `/inscription`, `/centres-interet`, `/`, `/sauvegardes`, `/historique`, `/profil`, `/admin/sources`, `/admin/themes`.
-- **Structure.** New code goes into the feature it belongs to (`src/features/<feature>/`); a component used by several features moves to `src/ui/`.
+- **Structure.** New code goes into the feature it belongs to (`src/features/<feature>/`), in the subfolder of its screen when the feature has some (`admin/sources/`); a crowded folder is split by screen or subject, never by file type; a component used by several features moves to `src/ui/`, a query key or a cache update shared by several features to `src/api/`. Only `auth/`, `tracking/` and `topics/` may be imported by other features (see [Dependency rules](architecture.md#dependency-rules)).
 - **API.** Never write a DTO by hand: use the generated types (`Schema<'Name'>`). Call the API only through the `api` client, wrapped in a TanStack Query hook. If an endpoint is missing or wrong, ask for an API change rather than working around it (no fake endpoint, no decoding of the JWT).
 - **Events.** Always record them through `tracker`; never call `/v1/events` directly.
 - **Forms.** React Hook Form with a Zod schema in the feature's `schemas.ts`. Limits mirror the API's validation rules.

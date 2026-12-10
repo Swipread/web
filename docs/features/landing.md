@@ -31,7 +31,7 @@ The tab title is « Swipread : des articles qui vous ressemblent » while the pa
 
 ## The demo feed
 
-`LandingDemo` is the feed's own `AmbientField`, `ArticleCard` and `ArticleActions` with `useActiveIndex`, in a frame (container queries make the card fit the frame, not the window). It runs on `demoFeed.ts`: invented articles from invented sources, `.demo` addresses, and four free photos (Unsplash licence, taken through Lorem Picsum) bundled in `images/`, so the page calls no third party.
+`LandingDemo` is the feed's own `AmbientField`, `ArticleCard` and `ArticleActions` with `useActiveIndex` (shared in `src/ui/article/`), in a frame (container queries make the card fit the frame, not the window). It runs on `demoFeed.ts`: invented articles from invented sources, `.demo` addresses, and four free photos (Unsplash licence, taken through Lorem Picsum) bundled in `images/`, so the page calls no third party.
 
 - It scrolls with the mouse, a finger, or the arrow keys once focused (the scroller is focusable). Past its last article the wheel goes on scrolling the page.
 - Like and save toggle locally. Opening an article, sharing and « Pas intéressé » are cancelled and show the toast « Article inventé pour la démonstration. ».

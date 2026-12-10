@@ -1,6 +1,6 @@
 # Authentication
 
-Sign-up, login, email address confirmation, session lifecycle and logout. Code: `src/features/auth/`, `src/lib/session.ts`, `src/api/refresh.ts`, `src/app/guards.tsx`.
+Sign-up, login, email address confirmation, session lifecycle and logout. Code: `src/features/auth/` (login, sign-up, hooks, schemas; `password/` for the forgotten password and reset pages, `email/` for the confirmation page and banner), `src/lib/session.ts`, `src/api/refresh.ts`, `src/app/guards.tsx`.
 
 ## Screens
 
@@ -107,4 +107,4 @@ A session ends when:
 
 ## Tests
 
-`features/auth/auth.test.tsx` (client-side validation, generic message on wrong credentials, return to the requested page, password length, email already used, server field errors, new reader sent to onboarding, guards, logout revoking the refresh token), `features/auth/passwordReset.test.tsx` (link from login carrying the typed email, request without `Authorization` and the same answer for any address, validation and server error; reset sending token and password then the login notice, a session in this browser forgotten, rules and confirmation checked before sending, used or expired link offering a new one, rejected password keeping the form, no token), `features/auth/emailVerification.test.tsx` (banner hidden once confirmed, shown and resending, 429 message, « Plus tard » and `--notice-height`; page confirming without a session and without `Authorization`, refreshing the profile with one, invalid link with a new one offered, no token), `lib/session.test.ts`, `api/client.test.ts` (token renewal), `app/unauthorized.test.ts`.
+`features/auth/auth.test.tsx` (client-side validation, generic message on wrong credentials, return to the requested page, password length, email already used, server field errors, new reader sent to onboarding, guards, logout revoking the refresh token), `features/auth/password/passwordReset.test.tsx` (link from login carrying the typed email, request without `Authorization` and the same answer for any address, validation and server error; reset sending token and password then the login notice, a session in this browser forgotten, rules and confirmation checked before sending, used or expired link offering a new one, rejected password keeping the form, no token), `features/auth/email/emailVerification.test.tsx` (banner hidden once confirmed, shown and resending, 429 message, « Plus tard » and `--notice-height`; page confirming without a session and without `Authorization`, refreshing the profile with one, invalid link with a new one offered, no token), `lib/session.test.ts`, `api/client.test.ts` (token renewal), `app/unauthorized.test.ts`.

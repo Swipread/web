@@ -1,19 +1,15 @@
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { applyUnsaveFromSaved } from '../../api/articleCache'
 import { api, unwrap } from '../../api/client'
-import type { Schema } from '../../api/types'
-import { patchFeedCard } from '../feed/useFeed'
-import { patchHistorySaved } from '../history/useHistory'
+import { queryKeys } from '../../api/queryKeys'
 import { tracker } from '../tracking/tracker'
 
-export const savedQueryKey = ['saved'] as const
 const PAGE_SIZE = 20
-
-type SavedPage = Schema<'SavedPageResponse'>
 
 export function useSaved() {
   return useInfiniteQuery({
-    queryKey: savedQueryKey,
+    queryKey: queryKeys.saved,
     queryFn: async ({ pageParam, signal }) => {
       // Saves travel as events: send pending ones first so a just-saved article is listed.
       await tracker.flush()
@@ -35,17 +31,7 @@ export function useUnsave() {
   return useCallback(
     (articleId: string) => {
       tracker.track({ type: 'unsave', articleId })
-      queryClient.setQueryData<InfiniteData<SavedPage>>(savedQueryKey, (data) =>
-        data && {
-          ...data,
-          pages: data.pages.map((page) => ({
-            ...page,
-            items: page.items?.filter((item) => item.article?.id !== articleId),
-          })),
-        },
-      )
-      patchFeedCard(queryClient, articleId, { saved: false })
-      patchHistorySaved(queryClient, articleId, false)
+      applyUnsaveFromSaved(queryClient, articleId)
     },
     [queryClient],
   )

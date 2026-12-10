@@ -1,6 +1,18 @@
 # UI components
 
-Shared components live in `src/ui/`. They only use design tokens (see [Design tokens](design-tokens.md)), carry their own accessibility, and know nothing about features.
+Shared components live in `src/ui/`, one subfolder per subject:
+
+| Folder | Content |
+| --- | --- |
+| `layout/` | `TopBar`, `PageHeader`, `BrandSymbol` |
+| `controls/` | `Button`, `IconButton`, `TextField`, `Chip`, `ConfirmDialog` |
+| `feedback/` | `LoadingState`, `ErrorState`, `EmptyState`, `Spinner`, `ToastProvider` and `useToast` |
+| `article/` | The article card family, `ArticleRow`, `ReadingTime` |
+| `topics/` | `TopicPicker`, `useTopicSelection`, `selectionLabel`, `topicField` |
+| `share/` | `shareArticle`, `useShare` |
+| `icons/` | The icon set |
+
+`tokens.css` and `global.css` stay at the root. Components only use design tokens (see [Design tokens](design-tokens.md)), carry their own accessibility, and know nothing about features.
 
 ## Button
 
@@ -119,7 +131,7 @@ One article in a list (saved, history): 16:9 thumbnail, meta, title, then the ca
 | Prop | Notes |
 | --- | --- |
 | `title`, `url`, `imageUrl` | Without an image, or when it fails to load, the thumbnail takes the topic's gradient |
-| `topicSlug` | First topic's slug, for that gradient (`src/ui/topicField.ts`, shared with the feed) |
+| `topicSlug` | First topic's slug, for that gradient (`src/ui/topics/topicField.ts`, shared with the feed) |
 | `meta` | What the article is, joined by a dot, e.g. `['Le Journal Tech', 'Sciences']`; empty parts are dropped |
 | `caption` | When it happened and how long it reads, e.g. `['Sauvegardé hier', <ReadingTime … />]` |
 | `actions` | Round icon buttons (`size="sm"`), right of the caption |
@@ -133,6 +145,16 @@ One article in a list (saved, history): 16:9 thumbnail, meta, title, then the ca
 ## Toasts
 
 `ToastProvider` (in `main.tsx` and the test render helpers) renders one polite live region. `useToast().show(message)` displays a short confirmation for four seconds; `show(message, { action: { label, onClick } })` adds one action button (44px high) and stays five seconds (`ACTION_TOAST_DURATION_MS`), the action closing it. A new message replaces the current one. The region is as wide as its message, up to the screen width minus the page margins. It appears at the top, under the top bar (and under the notice banner when one is shown, `--notice-height`): the bottom of the screen holds the tab bar and, on the feed, the actions.
+
+## Article card, topic picker, sharing
+
+Three groups shared by several features, each in its own folder:
+
+- `ui/article/`: `ArticleCard`, `ArticleActions`, `AmbientField`, `useActiveIndex` and their helpers (`hasImage`, `publisherName`, `reasonLabel`), rendered by the feed and the landing demo (`ArticleRow` and `ReadingTime`, above, live there too). Described in [Feed](../features/feed.md).
+- `ui/topics/`: `TopicPicker`, `useTopicSelection`, `selectionLabel` (and `topicField`, the topic gradients), rendered by onboarding, the profile and the landing page. Described in [Onboarding](../features/onboarding.md).
+- `ui/share/`: `shareArticle` and `useShare`. Described in [Sharing](../features/sharing.md).
+
+Like every component here, they receive their data as props and never call the API.
 
 ## Icons
 

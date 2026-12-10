@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { BrandSymbol } from '../../ui/BrandSymbol'
+import { BrandSymbol } from '../../ui/layout/BrandSymbol'
 import { copy } from './landingCopy'
 import styles from './LegalPage.module.css'
 
