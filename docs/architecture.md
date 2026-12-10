@@ -36,7 +36,7 @@ The code is organised **by feature**, not by layer. A feature folder holds its p
 
 ### Dependency rules
 
-Each folder may only import from the folders listed on its row. Anything else is a boundary violation.
+Each folder may only import from the folders listed on its row. Anything else is a boundary violation. `npm run lint` enforces these rules (`no-restricted-imports`, one block per folder in `eslint.config.js`), so a violation fails the CI.
 
 | Folder | May import |
 | --- | --- |
