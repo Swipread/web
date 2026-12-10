@@ -2,6 +2,8 @@
 
 All server state lives in one TanStack Query client (`src/api/queryClient.ts`: queries retry once, no refetch on window focus; mutations never retry). This page maps every query key to the hooks that read and change it.
 
+Keys are declared once, in `src/api/queryKeys.ts`. Updates that touch several article lists (feed, saved, history) are shared functions in `src/api/articleCache.ts`, so no feature edits another feature's cache.
+
 ## Query keys
 
 | Key | Hook | Endpoint | Kind | Notes |
@@ -24,10 +26,11 @@ All server state lives in one TanStack Query client (`src/api/queryClient.ts`: q
 | Log in, sign up | `useLogin`, `useRegister` | Saves the session; queries load on the next screen |
 | Log out | `useLogout` | `queryClient.clear()` |
 | Edit display name | `useUpdateProfile` | `setQueryData(['me'], response)` |
-| Save topics | `useUpdateTopics` | Writes `topics` into `['me']`, **removes** `['feed']`, clears the feed position |
+| Save topics | `useUpdateTopics` | Writes `topics` into `['me']`, then `resetFeed`: **removes** `['feed']` and clears the feed position |
 | Delete account | `useDeleteAccount` | `queryClient.clear()` |
-| Like / save / hide in the feed | `useFeed().updateCard` / `removeCard` | Patches the cached feed pages (events are sent by `tracker`) |
-| Remove from saved | `useUnsave` | Removes the item from `['saved']` and patches `saved: false` in `['feed']` |
+| Like / save / hide in the feed | `useFeed().updateCard` / `removeCard` | `patchFeedCard` / `removeFeedCard` on the cached feed pages (events are sent by `tracker`) |
+| Remove from saved | `useUnsave` | `applyUnsaveFromSaved`: removes the item from `['saved']`, patches `saved: false` in `['feed']` and `['history']` |
+| Save / unsave from the history | `useHistorySave` | `applySaveFromHistory`: patches `['history']` and `['feed']`, invalidates `['saved']` |
 | Add a source | `useCreateSource` | Inserts into `['admin', 'sources']`, sorted |
 | Activate / deactivate a source | `useSetSourceActive` | Replaces the source in `['admin', 'sources']` |
 | Change a source's topics | `useSetSourceTopics` | Replaces the source in `['admin', 'sources']` |
@@ -45,11 +48,11 @@ Prefer writing the response into the cache when the API returns the new state; i
 | Hook | Where | Purpose |
 | --- | --- | --- |
 | `useSession` | auth | Current session from `src/lib/session.ts` |
-| `useTopicSelection` | onboarding | Local topic selection seeded from the profile |
-| `useActiveIndex` | feed | Index of the card on screen (IntersectionObserver, 60 %) |
+| `useTopicSelection` | ui/topics | Local topic selection seeded from the profile |
+| `useActiveIndex` | ui/article | Index of the card on screen (IntersectionObserver, 60 %) |
 | `useFeedKeyboard` | feed | Arrow and Page keys |
 | `useFeedTracking` | tracking | Impression, view, open/read events of the feed |
-| `useShare` | share | Share sheet or clipboard, with toasts |
+| `useShare` | ui/share | Share sheet or clipboard, with toasts |
 | `useToast` | ui | `show(message)` |
 
 ## Other client-side state

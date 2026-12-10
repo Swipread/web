@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { Button } from './Button'
-import { Chip } from './Chip'
-import { ErrorState } from './ErrorState'
-import { IconButton } from './IconButton'
-import { TextField } from './TextField'
+import { Button } from './controls/Button'
+import { Chip } from './controls/Chip'
+import { ErrorState } from './feedback/ErrorState'
+import { IconButton } from './controls/IconButton'
+import { TextField } from './controls/TextField'
 import { HeartIcon } from './icons'
 
 describe('Button', () => {

@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
-import { ToastProvider } from '../ui/ToastProvider'
+import { ToastProvider } from '../ui/feedback/ToastProvider'
 
 function createTestQueryClient() {
   return new QueryClient({

@@ -1,17 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { api, unwrap } from '../../api/client'
+import { queryKeys } from '../../api/queryKeys'
 import { session } from '../../lib/session'
-import { meQueryKey } from '../auth/useAuth'
 import { tracker } from '../tracking/tracker'
-import { useToast } from '../../ui/toastContext'
+import { useToast } from '../../ui/feedback/toastContext'
 import type { PasswordValues, ProfileValues } from './schemas'
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: ProfileValues) => unwrap(api.PATCH('/v1/me', { body })),
-    onSuccess: (me) => queryClient.setQueryData(meQueryKey, me),
+    onSuccess: (me) => queryClient.setQueryData(queryKeys.me, me),
   })
 }
 

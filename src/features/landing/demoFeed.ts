@@ -1,4 +1,4 @@
-import type { FeedCard } from '../feed/useFeed'
+import type { FeedCard } from '../../api/types'
 // Free photos (Unsplash licence, through Lorem Picsum), served by the site itself so the page calls no third party.
 import alpes from './images/alpes.jpg'
 import cinema from './images/cinema.jpg'

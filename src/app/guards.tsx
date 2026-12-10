@@ -3,8 +3,8 @@ import { getErrorMessage } from '../api/problem'
 import { useMe, useSession } from '../features/auth/useAuth'
 import { getRedirectTarget } from '../features/auth/redirect'
 import { LandingPage } from '../features/landing/LandingPage'
-import { ErrorState } from '../ui/ErrorState'
-import { LoadingState } from '../ui/LoadingState'
+import { ErrorState } from '../ui/feedback/ErrorState'
+import { LoadingState } from '../ui/feedback/LoadingState'
 
 /**
  * Pages that need a session: otherwise go to login, remembering the target. The home page is the exception: a visitor

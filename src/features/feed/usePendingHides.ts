@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ACTION_TOAST_DURATION_MS } from '../../ui/toastContext'
+import { ACTION_TOAST_DURATION_MS } from '../../ui/feedback/toastContext'
 import { tracker } from '../tracking/tracker'
-import type { FeedCard } from './useFeed'
+import type { FeedCard } from '../../api/types'
 
 type Pending = { card: FeedCard; index: number; timer: ReturnType<typeof setTimeout> }
 

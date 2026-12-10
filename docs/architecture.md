@@ -16,24 +16,44 @@ The frontend only talks to the API. It never computes recommendations: it shows 
 
 ## Code organisation
 
-The code is organised **by feature**, not by layer. A feature folder holds its pages, components, hooks, Zod schemas and tests side by side.
+The code is organised **by feature**, not by layer. A feature folder holds its pages, components, hooks, Zod schemas and tests side by side. A large feature is split the same way, by screen or subject (never into `pages/`, `hooks/`, `components/`): each subfolder keeps a screen's files together.
 
 | Folder | Content |
 | --- | --- |
-| `src/api/` | `client.ts` (typed `openapi-fetch` client), `schema.d.ts` (generated, never edited), `types.ts` (`Schema<'Name'>` shorthand), `problem.ts` (errors), `refresh.ts` (token renewal), `queryClient.ts` |
-| `src/app/` | `routes.tsx`, `guards.tsx`, `AppLayout`, `TopBar`, `TabBar`, not found page, 401 handler |
-| `src/features/auth/` | Login and sign-up pages, session hooks (`useSession`, `useMe`, `useLogin`, `useLogout`…) |
-| `src/features/onboarding/` | Topic picker (reused by the profile), topic hooks |
-| `src/features/feed/` | Feed page, article card and actions, infinite query, active card detection, keyboard navigation, position memory |
+| `src/api/` | `client.ts` (typed `openapi-fetch` client), `schema.d.ts` (generated, never edited), `types.ts` (`Schema<'Name'>` shorthand, `FeedCard`), `queryKeys.ts` (every query key), `articleCache.ts` (cache updates shared by the feed, saved and history), `problem.ts` (errors), `refresh.ts` (token renewal), `queryClient.ts` |
+| `src/app/` | `routes.tsx`, `guards.tsx`, `AppLayout`, `TabBar`, not found page, 401 handler |
+| `src/features/auth/` | Login and sign-up pages, session hooks (`useSession`, `useMe`, `useLogin`, `useLogout`…), Zod schemas; `password/` (forgotten password, reset), `email/` (address confirmation page and banner) |
+| `src/features/topics/` | The reader's topic hooks (`useTopics`, `useUpdateTopics`, `MIN_TOPICS`), shared by onboarding and the profile |
+| `src/features/onboarding/` | Topic picker page (`/centres-interet`) |
+| `src/features/feed/` | Feed page, infinite query, keyboard navigation, delayed hides |
 | `src/features/tracking/` | Event queue and the feed tracking hook |
-| `src/features/share/` | Web Share API with clipboard fallback |
+| `src/features/landing/` | Landing page with its demo feed, legal notice |
 | `src/features/saved/`, `history/`, `profile/` | The corresponding pages and hooks |
-| `src/features/admin/` | Administration: dashboard, sources, topics and accounts, admin layout |
-| `src/lib/` | Framework-free helpers: session storage, ids, French formatting, media queries |
-| `src/ui/` | Shared components (`Button`, `IconButton`, `TextField`, `Chip`, `ConfirmDialog`, `Toast`, state components…), icons, design tokens |
+| `src/features/admin/` | Administration: the admin layout and shared table styles at the root, one subfolder per screen (`dashboard/`, `sources/`, `topics/`, `readers/`) with its page, hooks, schemas and tests |
+| `src/lib/` | Framework-free helpers: session storage, feed position, ids, French formatting, media queries |
+| `src/ui/` | Shared components, one subfolder per subject: `layout/` (`TopBar`, `PageHeader`, `BrandSymbol`), `controls/` (`Button`, `IconButton`, `TextField`, `Chip`, `ConfirmDialog`), `feedback/` (loading, error and empty states, `Spinner`, toasts), `article/` (the article card used by the feed and the landing demo, `ArticleRow`, `ReadingTime`), `topics/` (`TopicPicker`, `useTopicSelection`, `selectionLabel`, `topicField`), `share/` (Web Share API with clipboard fallback), `icons/`; `tokens.css` and `global.css` at the root |
 | `src/test/` | msw server and default handlers, fixtures, render helpers, jsdom polyfills |
 
-A feature may import from `api/`, `lib/`, `ui/` and, sparingly, from another feature's hooks (the profile reuses the onboarding topic picker). Shared components never import from features.
+### Dependency rules
+
+Each folder may only import from the folders listed on its row. Anything else is a boundary violation.
+
+| Folder | May import |
+| --- | --- |
+| `src/lib/` | Nothing but itself, plus types from `api/types.ts` (`import type`) |
+| `src/api/` | `lib/` |
+| `src/ui/` | `lib/`, plus types from `api/types.ts` (`import type`) |
+| `src/features/<feature>/` | `api/`, `lib/`, `ui/`, its own folder, and the three cross-cutting features: `auth/` (session and profile hooks), `tracking/` (`tracker`) and `topics/` (the reader's topics) |
+| `src/features/auth/`, `tracking/`, `topics/` | `api/`, `lib/`, `ui/`, each other, their own folder |
+| `src/app/` | Everything |
+| `src/test/` and `*.test.ts(x)` | Everything |
+
+What follows from these rules:
+
+- **No feature imports another feature**, apart from `auth/`, `tracking/` and `topics/`. When two features need the same component, it moves to `ui/`; when they need the same type, it comes from `api/types.ts` or moves to `ui/` with the component that uses it.
+- **Shared components do not call the API.** A component in `ui/` receives its data and callbacks as props; the feature that renders it owns the query.
+- **Query keys and cross-list cache updates live in `api/`.** When an action changes several cached lists (saving an article updates the feed, the history and the saved list), the update is one shared function in `api/`, not a feature reaching into another feature's cache.
+- **Only `app/` assembles features**: routes, guards and layouts are the one place that knows every page.
 
 ## Routing and guards
 

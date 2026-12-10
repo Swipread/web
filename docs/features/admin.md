@@ -1,6 +1,6 @@
 # Administration
 
-A dashboard of the readers' activity and the pipeline's health, the management of article sources and topics, and of the accounts, for accounts with the `ADMIN` role. Code: `src/features/admin/`.
+A dashboard of the readers' activity and the pipeline's health, the management of article sources and topics, and of the accounts, for accounts with the `ADMIN` role. Code: `src/features/admin/`, one subfolder per screen (`dashboard/`, `sources/`, `topics/`, `readers/`); `AdminLayout` and the shared `AdminTable.module.css` sit at its root.
 
 On a fresh install there is no topic, so the first admin cannot finish onboarding: the administration stays reachable for admins without topics, and the onboarding's empty state links them to `/admin/themes`. Create the topics there, then pick yours.
 
@@ -75,7 +75,7 @@ The API omits both fields when they are empty, and the types mark `topics` as op
 | 422, unknown detail | « Le flux n'a pas pu être vérifié : <detail> » |
 | 400 `Unknown topic ids: […]` | On the topics: « Un des thèmes choisis n'existe plus : choisissez-les à nouveau. », and the topic list is reloaded |
 
-The translations live in `feedProblem.ts`; keep them in sync with the API's documented details.
+The translations live in `sources/feedProblem.ts`; keep them in sync with the API's documented details.
 
 **Activate / deactivate**: `PATCH /v1/admin/sources/{id}` with `{ active }`, then a toast. Inactive sources are skipped by ingestion and no longer feed the feed (recommender and fallback feed); their articles stay in saved lists and history.
 
@@ -121,4 +121,4 @@ Every account, newest first (`GET /v1/admin/users`, 50 per page, « Charger plus
 
 ## Tests
 
-`features/admin/admin.test.tsx` (guard, navigation, dashboard at `/admin`, 403), `dashboard.test.tsx` (7-day figures and rates, 30-day switch, problems first with the link to the sources, retry, curve read with the arrow keys, table view), `sources.test.tsx` (list with topics, last read and articles of the last 7 days, quiet source and pageless articles, source without topics never read, empty state, retry, deactivate, header button focus, add after the feed check with ordered topics, validation, unknown topic (400), 422 and 409, topics changed in a new order, at least one and at most three topics, link when no topic exists, delete, 409 on delete offering deactivation), `readers.test.tsx` (accounts with role and activity, no action on one's own, search sent once typing pauses and its empty result, next page, promote and demote after confirmation, delete, 404 meanwhile, retry, empty list), `adminTopics.test.tsx` (counts, empty state, retry, create and refresh reader topics, 409, letter-or-digit rule, rename, Escape, conflict on rename), `feedProblem.test.ts` (feed check and last read messages).
+`features/admin/admin.test.tsx` (guard, navigation, dashboard at `/admin`, 403), `dashboard/dashboard.test.tsx` (7-day figures and rates, 30-day switch, problems first with the link to the sources, retry, curve read with the arrow keys, table view), `sources/sources.test.tsx` (list with topics, last read and articles of the last 7 days, quiet source and pageless articles, source without topics never read, empty state, retry, deactivate, header button focus, add after the feed check with ordered topics, validation, unknown topic (400), 422 and 409, topics changed in a new order, at least one and at most three topics, link when no topic exists, delete, 409 on delete offering deactivation), `readers/readers.test.tsx` (accounts with role and activity, no action on one's own, search sent once typing pauses and its empty result, next page, promote and demote after confirmation, delete, 404 meanwhile, retry, empty list), `topics/adminTopics.test.tsx` (counts, empty state, retry, create and refresh reader topics, 409, letter-or-digit rule, rename, Escape, conflict on rename), `sources/feedProblem.test.ts` (feed check and last read messages).

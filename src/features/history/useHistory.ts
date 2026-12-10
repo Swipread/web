@@ -1,28 +1,11 @@
-import { useInfiniteQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { applySaveFromHistory } from '../../api/articleCache'
 import { api, unwrap } from '../../api/client'
-import type { Schema } from '../../api/types'
-import { patchFeedCard } from '../feed/useFeed'
-import { savedQueryKey } from '../saved/useSaved'
+import { queryKeys } from '../../api/queryKeys'
 import { tracker } from '../tracking/tracker'
 
-export const historyQueryKey = ['history'] as const
 const PAGE_SIZE = 20
-
-type HistoryPage = Schema<'HistoryPageResponse'>
-
-/** Updates an article's saved flag in the cached history, e.g. after unsaving it from Sauvegardés. */
-export function patchHistorySaved(queryClient: QueryClient, articleId: string, saved: boolean) {
-  queryClient.setQueryData<InfiniteData<HistoryPage>>(historyQueryKey, (data) =>
-    data && {
-      ...data,
-      pages: data.pages.map((page) => ({
-        ...page,
-        items: page.items?.map((item) => (item.article?.id === articleId ? { ...item, saved } : item)),
-      })),
-    },
-  )
-}
 
 /**
  * Saves or unsaves an article from the history. Like in the feed it is a `save` / `unsave` event: the history and
@@ -33,9 +16,7 @@ export function useHistorySave() {
   return useCallback(
     (articleId: string, saved: boolean) => {
       tracker.track({ type: saved ? 'save' : 'unsave', articleId })
-      patchHistorySaved(queryClient, articleId, saved)
-      patchFeedCard(queryClient, articleId, { saved })
-      void queryClient.invalidateQueries({ queryKey: savedQueryKey })
+      applySaveFromHistory(queryClient, articleId, saved)
     },
     [queryClient],
   )
@@ -43,7 +24,7 @@ export function useHistorySave() {
 
 export function useHistory() {
   return useInfiniteQuery({
-    queryKey: historyQueryKey,
+    queryKey: queryKeys.history,
     queryFn: async ({ pageParam, signal }) => {
       // Articles enter the history through `open` events: send pending ones first.
       await tracker.flush()

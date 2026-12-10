@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import type { FeedCard } from '../feed/useFeed'
+import type { FeedCard } from '../../api/types'
 import type { EventType } from './eventQueue'
 import { tracker } from './tracker'
 

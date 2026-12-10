@@ -1,8 +1,8 @@
 import { Outlet, useLocation } from 'react-router'
-import { EmailVerificationBanner } from '../features/auth/EmailVerificationBanner'
+import { EmailVerificationBanner } from '../features/auth/email/EmailVerificationBanner'
 import { useMe } from '../features/auth/useAuth'
 import { TabBar } from './TabBar'
-import { TopBar } from './TopBar'
+import { TopBar } from '../ui/layout/TopBar'
 import styles from './AppLayout.module.css'
 
 export function AppLayout() {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BrandSymbol } from '../../ui/BrandSymbol'
-import { topicFieldClass } from '../../ui/topicField'
+import { BrandSymbol } from '../../ui/layout/BrandSymbol'
+import { topicFieldClass } from '../../ui/topics/topicField'
 import styles from './AuthLayout.module.css'
 
 type Props = {

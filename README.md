@@ -140,10 +140,11 @@ More in [Getting started](docs/getting-started.md), including troubleshooting.
 src/
 ├── api/        typed client, generated types, error mapping, token renewal
 ├── app/        routes, guards, layout and navigation
-├── features/   one folder per feature: auth, onboarding, feed, tracking,
-│               share, saved, history, profile, admin
+├── features/   one folder per feature: auth, topics, onboarding, feed, tracking,
+│               saved, history, profile, landing, admin
 ├── lib/        session storage, ids, French formatting, media queries
-├── ui/         shared components, icons and design tokens
+├── ui/         shared components by subject (layout, controls, feedback,
+│               article, topics, share, icons) and design tokens
 └── test/       msw server and handlers, fixtures, render helpers
 ```
 

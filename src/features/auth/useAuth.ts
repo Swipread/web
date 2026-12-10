@@ -2,11 +2,10 @@ import { useCallback, useSyncExternalStore } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { api, unwrap } from '../../api/client'
+import { queryKeys } from '../../api/queryKeys'
 import { session } from '../../lib/session'
 import { tracker } from '../tracking/tracker'
 import type { LoginValues, RegisterValues } from './schemas'
-
-export const meQueryKey = ['me'] as const
 
 export function useSession() {
   return useSyncExternalStore(session.subscribe, session.get)
@@ -14,7 +13,7 @@ export function useSession() {
 
 export function useMe() {
   return useQuery({
-    queryKey: meQueryKey,
+    queryKey: queryKeys.me,
     queryFn: ({ signal }) => unwrap(api.GET('/v1/me', { signal })),
     // Mutations on the profile update this cache, no need to refetch on every page.
     staleTime: 5 * 60_000,
@@ -47,7 +46,7 @@ export function useVerifyEmail() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (token: string) => unwrap(api.POST('/v1/auth/email/verify', { body: { token } })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: meQueryKey }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.me }),
   })
 }
 

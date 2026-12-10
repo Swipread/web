@@ -1,6 +1,6 @@
 # Sharing
 
-Shares an article's link from the feed or the saved list. Code: `src/features/share/`.
+Shares an article's link from the feed or the saved list. Code: `src/ui/share/`.
 
 ## Behaviour
 
@@ -22,4 +22,4 @@ Shares an article's link from the feed or the saved list. Code: `src/features/sh
 
 ## Tests
 
-`features/share/shareArticle.test.ts` covers the five outcomes (native, cancelled without copying, no share sheet, share sheet failure, clipboard failure). `features/tracking/feedTracking.test.tsx` checks that the feed records `share` with its channel, and nothing when the sheet is dismissed.
+`ui/share/shareArticle.test.ts` covers the five outcomes (native, cancelled without copying, no share sheet, share sheet failure, clipboard failure). `features/tracking/feedTracking.test.tsx` checks that the feed records `share` with its channel, and nothing when the sheet is dismissed.
